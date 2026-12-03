@@ -1,0 +1,23 @@
+name: Proposer une amélioration
+description: Décrire un besoin ou une amélioration
+title: "[PROPOSITION] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Besoin ou problème
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact et dépendances
+    validations:
+      required: false
