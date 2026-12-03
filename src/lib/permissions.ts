@@ -1,0 +1,48 @@
+import type { Role } from './contracts';
+
+/**
+ * Matrice d'accès (cadrage §13). Même logique côté frontend (affichage)
+ * ET côté backend (autorisation réelle : le serveur est la seule source de vérité).
+ */
+export const SECTIONS = ['dashboard', 'contributions', 'recipes', 'reports', 'history', 'users'] as const;
+export type Section = (typeof SECTIONS)[number];
+
+export const SECTION_LABELS: Record<Section, string> = {
+  dashboard: 'Tableau de bord',
+  contributions: 'Contributions',
+  recipes: 'Fiches culinaires',
+  reports: 'Corrections et signalements',
+  history: 'Historique',
+  users: 'Utilisateurs et rôles',
+};
+
+const SECTION_ACCESS: Record<Role, readonly Section[]> = {
+  ADMINISTRATEUR: SECTIONS,
+  MODERATEUR: ['contributions', 'reports', 'history'],
+  REDACTEUR: ['recipes', 'history'],
+};
+
+export const canAccessSection = (role: Role, section: string): boolean =>
+  (SECTION_ACCESS[role] as readonly string[] | undefined)?.includes(section) ?? false;
+
+export const workspaceFor = (role: Role): Section =>
+  role === 'ADMINISTRATEUR' ? 'dashboard' : role === 'MODERATEUR' ? 'contributions' : 'recipes';
+
+/** Actions métier. Délégations (« selon délégation ») = false par défaut, à décider par le responsable du projet. */
+export type Action =
+  | 'draft.write'
+  | 'contribution.review'
+  | 'moderation.decide'
+  | 'recipe.publish'
+  | 'users.manage'
+  | 'audit.read_all'
+  | 'audit.read_own';
+
+const ACTIONS: Record<Role, readonly Action[]> = {
+  ADMINISTRATEUR: ['draft.write', 'contribution.review', 'moderation.decide', 'recipe.publish', 'users.manage', 'audit.read_all', 'audit.read_own'],
+  MODERATEUR: ['contribution.review', 'moderation.decide', 'audit.read_own'],
+  REDACTEUR: ['draft.write', 'audit.read_own'],
+};
+
+export const can = (role: Role | undefined, action: Action): boolean =>
+  !!role && ACTIONS[role].includes(action);
