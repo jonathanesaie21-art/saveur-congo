@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+@import 'tailwindcss';
+
+/*
+ * Design tokens SaveurCongo (Tailwind v4).
+ * Utiliser ces noms (bg-forest, text-clay-text, border-forest/20...) au lieu de hex en dur.
+ */
+@theme {
+  --font-sans: 'DM Sans', sans-serif;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+  --breakpoint-md: 50rem;
+
+  --color-forest: #244b3a;
+  --color-forest-dark: #173728;
+  --color-forest-deep: #1e3e30;
+  --color-forest-soft: #365d49;
+  --color-clay: #b66b43;
+  --color-clay-text: #9d5434;
+  --color-gold: #b99a65;
+  --color-cream: #f5f1e8;
+  --color-paper: #f9f6ef;
+  --color-sand: #ece9de;
+  --color-sage: #e4e8da;
+  --color-ink: #26332c;
+  --color-muted: #536052;
+  --color-danger: #8b352b;
+  --color-danger-bg: #f5e1dc;
+  --color-success-bg: #e5eddf;
+  --color-warning-bg: #f0e5cd;
+  --color-warning-text: #725221;
+  --color-neutral-bg: #eeeee7;
+}
