@@ -1,0 +1,297 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Les valeurs doivent rester identiques à src/lib/contracts.ts
+enum Role {
+  ADMINISTRATEUR
+  MODERATEUR
+  REDACTEUR
+}
+
+enum RecipeStatus {
+  BROUILLON
+  A_VALIDER
+  PUBLIEE
+}
+
+enum ContributionType {
+  RECETTE
+  VARIANTE
+  APPELLATION
+  PHOTO
+  TEMOIGNAGE
+}
+
+enum ContributionStatus {
+  BROUILLON
+  SOUMISE
+  EN_REVISION
+  A_CORRIGER
+  ACCEPTEE
+  REFUSEE
+  PUBLIEE
+}
+
+enum FeedbackKind {
+  CORRECTION
+  SIGNALEMENT
+}
+
+enum VerificationState {
+  A_VERIFIER
+  EN_VERIFICATION
+  VERIFIE
+}
+
+enum SourceType {
+  ECRITE
+  TEMOIGNAGE
+  TERRAIN
+}
+
+enum ReportReason {
+  INEXACTE
+  SOURCE_MANQUANTE
+  DROITS_IMAGE
+  AUTRE
+}
+
+enum ReportStatus {
+  SIGNALEMENT_EN_ATTENTE
+  TRAITE
+}
+
+enum TerritoryType {
+  DEPARTEMENT
+  LOCALITE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  enabled      Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  auditLogs    AuditLog[]
+}
+
+model Category {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  slug          String         @unique
+  description   String?
+  recipes       Recipe[]
+  contributions Contribution[]
+}
+
+model Recipe {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  name          String
+  searchName    String             // minuscules, sans accents
+  description   String
+  steps         String[]
+  history       String?
+  status        RecipeStatus       @default(BROUILLON)
+  verification  VerificationState  @default(A_VERIFIER)
+  publishedAt   DateTime?
+  categoryId    String
+  category      Category           @relation(fields: [categoryId], references: [id])
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  ingredients   RecipeIngredient[]
+  variants      Variant[]
+  appellations  Appellation[]
+  territories   RecipeTerritory[]
+  sources       Source[]
+  testimonies   Testimony[]
+  media         Media[]
+  contributions Contribution[]
+  feedbacks     Feedback[]
+
+  @@index([status, categoryId])
+}
+
+model Variant {
+  id       String   @id @default(cuid())
+  recipeId String
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name     String
+  context     String?
+  servings    Int?
+  steps       String[]
+  ingredients VariantIngredient[]
+  sources     Source[]
+}
+
+model VariantIngredient {
+  variantId    String
+  ingredientId String
+  variant      Variant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  quantity     String?
+  unit         String?
+
+  @@id([variantId, ingredientId])
+}
+
+model Ingredient {
+  id             String             @id @default(cuid())
+  name           String
+  normalizedName String             @unique // minuscules, sans accents
+  recipes        RecipeIngredient[]
+  variants       VariantIngredient[]
+}
+
+model RecipeIngredient {
+  recipeId     String
+  ingredientId String
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  quantity     String?
+  unit         String?
+
+  @@id([recipeId, ingredientId])
+  @@index([ingredientId])
+}
+
+model Territory {
+  id       String            @id @default(cuid())
+  name     String
+  type     TerritoryType
+  verified Boolean           @default(false)
+  parentId String?
+  parent   Territory?        @relation("TerritoryTree", fields: [parentId], references: [id])
+  children Territory[]       @relation("TerritoryTree")
+  recipes  RecipeTerritory[]
+
+  @@unique([name, type, parentId])
+}
+
+model Source {
+  id           String            @id @default(cuid())
+  recipeId     String
+  recipe       Recipe            @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  type         SourceType
+  title        String
+  reference    String?
+  author       String?
+  consultedAt  DateTime?
+  territories  RecipeTerritory[]
+  appellations Appellation[]
+  variants     Variant[]
+}
+
+// RG04 : chaque rattachement territorial est justifié par une source
+model RecipeTerritory {
+  recipeId    String
+  territoryId String
+  sourceId    String
+  recipe      Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  territory   Territory @relation(fields: [territoryId], references: [id])
+  source      Source    @relation(fields: [sourceId], references: [id])
+  precision   String?
+
+  @@id([recipeId, territoryId])
+  @@index([territoryId])
+}
+
+model Appellation {
+  id       String  @id @default(cuid())
+  recipeId String
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  label    String
+  language String?
+  locality String?
+  sourceId String?
+  source   Source? @relation(fields: [sourceId], references: [id])
+}
+
+model Testimony {
+  id         String    @id @default(cuid())
+  recipeId   String
+  recipe     Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  content    String
+  authorCode String?
+  date       DateTime?
+  consent    Boolean   @default(false)
+}
+
+model Media {
+  id             String        @id @default(cuid())
+  url            String
+  mimeType       String
+  caption        String?
+  author         String?
+  license        String?
+  sourceUrl      String?
+  rightsDeclared Boolean       @default(false)
+  rightsVerified Boolean       @default(false)
+  recipeId       String?
+  recipe         Recipe?       @relation(fields: [recipeId], references: [id])
+  contributionId String?
+  contribution   Contribution? @relation(fields: [contributionId], references: [id])
+}
+
+model Contribution {
+  id         String             @id @default(cuid())
+  publicId   String             @unique // SC-XXXXXXXX
+  secretHash String
+  type       ContributionType
+  status     ContributionStatus @default(SOUMISE)
+  payload    Json
+  email            String?
+  moderatorComment String?
+  rights           Boolean          @default(false)
+  recipeId   String?
+  recipe     Recipe?            @relation(fields: [recipeId], references: [id])
+  categoryId String?
+  category   Category?          @relation(fields: [categoryId], references: [id])
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  media      Media[]
+
+  @@index([status, createdAt])
+}
+
+model Feedback {
+  id        String         @id @default(cuid())
+  publicId  String         @unique
+  kind      FeedbackKind
+  status    ReportStatus   @default(SIGNALEMENT_EN_ATTENTE)
+  recipeId  String
+  recipe    Recipe         @relation(fields: [recipeId], references: [id])
+  content   String
+  reason    ReportReason?
+  reference String?
+  email     String?
+  createdAt DateTime       @default(now())
+
+  @@index([kind, status])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actor       User?    @relation(fields: [actorId], references: [id])
+  actorName   String
+  actorRole   Role?    // null = SYSTEME
+  action      String
+  targetType  String
+  targetId    String
+  targetLabel String
+  before      String?
+  after       String?
+  comment     String?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}

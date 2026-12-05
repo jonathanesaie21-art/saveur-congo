@@ -194,10 +194,10 @@ export interface RecipeDetail extends RecipeSummary {
 }
 export interface RecipeListQuery {
   query?: string;
-  ingredient?: string; // Should S01
+  ingredient?: string; // Must (décision 04/12/2026, ex-S01)
   category?: string; // slug
-  department?: string; // Should S02
-  locality?: string; // Should S02
+  department?: string; // Must (ex-S02), identifiant de territoire
+  locality?: string; // Must (ex-S02), identifiant de territoire
   page?: number;
   limit?: number;
 }
