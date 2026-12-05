@@ -134,7 +134,7 @@ Un seul compte peut avoir le rôle `ADMINISTRATEUR` (RG12). Les « délégations
 
 #### `GET /recipes`
 
-Query : `query`, `ingredient` *(Should S01)*, `category` (slug), `department` et `locality` *(Should S02)*, `page`, `limit`.
+Query : `query`, `ingredient` *(Must, ex-S01)*, `category` (slug), `department` et `locality` *(Must, ex-S02)*, `page`, `limit`.
 Ne renvoie **que** les fiches `PUBLIEE` (CV01). Réponse `200` : `Paginated<RecipeSummary>`.
 
 ```json
