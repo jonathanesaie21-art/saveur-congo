@@ -7,92 +7,120 @@
 /* ------------------------------------------------------------------ */
 /* Rôles                                                               */
 /* ------------------------------------------------------------------ */
-export const ROLES = ['ADMINISTRATEUR', 'MODERATEUR', 'REDACTEUR'] as const;
+export const ROLES = ["ADMINISTRATEUR", "MODERATEUR", "REDACTEUR"] as const;
 export type Role = (typeof ROLES)[number];
 export const ROLE_LABELS: Record<Role, string> = {
-  ADMINISTRATEUR: 'Administrateur',
-  MODERATEUR: 'Modérateur',
-  REDACTEUR: 'Rédacteur',
+  ADMINISTRATEUR: "Administrateur",
+  MODERATEUR: "Modérateur",
+  REDACTEUR: "Rédacteur",
 };
 
 /* ------------------------------------------------------------------ */
 /* Contributions                                                       */
 /* ------------------------------------------------------------------ */
-export const CONTRIBUTION_TYPES = ['RECETTE', 'VARIANTE', 'APPELLATION', 'PHOTO', 'TEMOIGNAGE'] as const;
+export const CONTRIBUTION_TYPES = [
+  "RECETTE",
+  "VARIANTE",
+  "APPELLATION",
+  "PHOTO",
+  "TEMOIGNAGE",
+] as const;
 export type ContributionType = (typeof CONTRIBUTION_TYPES)[number];
 export const CONTRIBUTION_TYPE_LABELS: Record<ContributionType, string> = {
-  RECETTE: 'Proposer un plat',
-  VARIANTE: 'Proposer une variante',
-  APPELLATION: 'Ajouter une appellation',
-  PHOTO: 'Partager une photographie',
-  TEMOIGNAGE: 'Raconter un témoignage culinaire',
+  RECETTE: "Proposer un plat",
+  VARIANTE: "Proposer une variante",
+  APPELLATION: "Ajouter une appellation",
+  PHOTO: "Partager une photographie",
+  TEMOIGNAGE: "Raconter un témoignage culinaire",
 };
 
 /** Workflow d'une contribution (cadrage §9). */
 export const CONTRIBUTION_STATUSES = [
-  'BROUILLON',
-  'SOUMISE',
-  'EN_REVISION',
-  'A_CORRIGER',
-  'ACCEPTEE',
-  'REFUSEE',
-  'PUBLIEE',
+  "BROUILLON",
+  "SOUMISE",
+  "EN_REVISION",
+  "A_CORRIGER",
+  "ACCEPTEE",
+  "REFUSEE",
+  "PUBLIEE",
 ] as const;
 export type ContributionStatus = (typeof CONTRIBUTION_STATUSES)[number];
 
 /** Cycle distinct pour les corrections et signalements. */
-export const REPORT_STATUSES = ['SIGNALEMENT_EN_ATTENTE', 'TRAITE'] as const;
+export const REPORT_STATUSES = ["SIGNALEMENT_EN_ATTENTE", "TRAITE"] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 /** Statut d'une fiche culinaire côté éditorial. */
-export const RECIPE_STATUSES = ['BROUILLON', 'A_VALIDER', 'PUBLIEE'] as const;
+export const RECIPE_STATUSES = ["BROUILLON", "A_VALIDER", "PUBLIEE"] as const;
 export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
 
 /** État de vérification documentaire (cadrage §15). */
-export const VERIFICATION_STATES = ['A_VERIFIER', 'EN_VERIFICATION', 'VERIFIE'] as const;
+export const VERIFICATION_STATES = [
+  "A_VERIFIER",
+  "EN_VERIFICATION",
+  "VERIFIE",
+] as const;
 export type VerificationState = (typeof VERIFICATION_STATES)[number];
 
-export type AnyStatus = ContributionStatus | ReportStatus | RecipeStatus | VerificationState;
+export type AnyStatus =
+  | ContributionStatus
+  | ReportStatus
+  | RecipeStatus
+  | VerificationState;
 
 export const STATUS_LABELS: Record<AnyStatus, string> = {
-  BROUILLON: 'Brouillon',
-  SOUMISE: 'Contribution reçue',
-  EN_REVISION: 'En cours d’examen',
-  A_CORRIGER: 'Correction demandée',
-  ACCEPTEE: 'Acceptée',
-  REFUSEE: 'Refusée',
-  PUBLIEE: 'Publiée',
-  SIGNALEMENT_EN_ATTENTE: 'En attente',
-  TRAITE: 'Traité',
-  A_VALIDER: 'À valider',
-  A_VERIFIER: 'À vérifier',
-  EN_VERIFICATION: 'En vérification',
-  VERIFIE: 'Vérifié',
+  BROUILLON: "Brouillon",
+  SOUMISE: "Contribution reçue",
+  EN_REVISION: "En cours d’examen",
+  A_CORRIGER: "Correction demandée",
+  ACCEPTEE: "Acceptée",
+  REFUSEE: "Refusée",
+  PUBLIEE: "Publiée",
+  SIGNALEMENT_EN_ATTENTE: "En attente",
+  TRAITE: "Traité",
+  A_VALIDER: "À valider",
+  A_VERIFIER: "À vérifier",
+  EN_VERIFICATION: "En vérification",
+  VERIFIE: "Vérifié",
 };
 
 /**
  * Transitions autorisées par la modération. Toute autre transition => 409.
  * Le contributeur fait repasser A_CORRIGER -> SOUMISE en renvoyant une version corrigée.
  */
-export const MODERATION_TRANSITIONS: Record<ContributionStatus, readonly ContributionStatus[]> = {
+export const MODERATION_TRANSITIONS: Record<
+  ContributionStatus,
+  readonly ContributionStatus[]
+> = {
   BROUILLON: [],
-  SOUMISE: ['EN_REVISION', 'ACCEPTEE', 'A_CORRIGER', 'REFUSEE'],
-  EN_REVISION: ['ACCEPTEE', 'A_CORRIGER', 'REFUSEE'],
-  A_CORRIGER: ['SOUMISE'],
-  ACCEPTEE: ['PUBLIEE'],
+  SOUMISE: ["EN_REVISION", "ACCEPTEE", "A_CORRIGER", "REFUSEE"],
+  EN_REVISION: ["ACCEPTEE", "A_CORRIGER", "REFUSEE"],
+  A_CORRIGER: ["SOUMISE"],
+  ACCEPTEE: ["PUBLIEE"],
   REFUSEE: [],
   PUBLIEE: [],
 };
-export const canTransition = (from: ContributionStatus, to: ContributionStatus): boolean =>
-  MODERATION_TRANSITIONS[from].includes(to);
+export const canTransition = (
+  from: ContributionStatus,
+  to: ContributionStatus,
+): boolean => MODERATION_TRANSITIONS[from].includes(to);
 
 /** Décisions possibles via PATCH /admin/moderation/{id}. */
-export type ModerationDecisionValue = 'EN_REVISION' | 'ACCEPTEE' | 'A_CORRIGER' | 'REFUSEE' | 'TRAITE';
+export type ModerationDecisionValue =
+  | "EN_REVISION"
+  | "ACCEPTEE"
+  | "A_CORRIGER"
+  | "REFUSEE"
+  | "TRAITE";
 
 /* ------------------------------------------------------------------ */
 /* Médias (cadrage M06 — limites à confirmer, section 18)               */
 /* ------------------------------------------------------------------ */
-export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 Mo
 
 /* ------------------------------------------------------------------ */
@@ -110,16 +138,16 @@ export interface Paginated<T> {
 }
 
 export const ERROR_CODES = [
-  'VALIDATION_ERROR', // 400
-  'UNAUTHENTICATED', // 401
-  'FORBIDDEN', // 403
-  'NOT_FOUND', // 404
-  'STATUS_CONFLICT', // 409
-  'PAYLOAD_TOO_LARGE', // 413
-  'UNSUPPORTED_MEDIA_TYPE', // 415
-  'BUSINESS_RULE', // 422
-  'RATE_LIMITED', // 429
-  'INTERNAL_ERROR', // 500
+  "VALIDATION_ERROR", // 400
+  "UNAUTHENTICATED", // 401
+  "FORBIDDEN", // 403
+  "NOT_FOUND", // 404
+  "STATUS_CONFLICT", // 409
+  "PAYLOAD_TOO_LARGE", // 413
+  "UNSUPPORTED_MEDIA_TYPE", // 415
+  "BUSINESS_RULE", // 422
+  "RATE_LIMITED", // 429
+  "INTERNAL_ERROR", // 500
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -143,7 +171,7 @@ export interface Category {
 }
 export interface Territory {
   id: string;
-  type: 'DEPARTEMENT' | 'LOCALITE';
+  type: "DEPARTEMENT" | "LOCALITE";
   name: string;
   parentId: string | null;
 }
@@ -156,12 +184,12 @@ export interface RecipeSummary {
   slug: string;
   name: string;
   description: string;
-  category: Pick<Category, 'id' | 'slug' | 'name'>;
+  category: Pick<Category, "id" | "slug" | "name">;
   imageUrl: string | null;
 }
 export interface Source {
   id: string;
-  type: 'ECRITE' | 'TEMOIGNAGE' | 'TERRAIN';
+  type: "ECRITE" | "TEMOIGNAGE" | "TERRAIN";
   title: string;
   reference?: string;
 }
@@ -182,12 +210,19 @@ export interface LocalName {
 }
 export interface RecipeDetail extends RecipeSummary {
   verification: VerificationState;
+  /** Préparation de la fiche (étapes), distincte des étapes propres à chaque variante. */
+  steps: string[];
   ingredients: { name: string; quantity?: string; unit?: string }[];
   variants: RecipeVariant[];
   localNames: LocalName[];
   history?: string;
   territories: { territory: Territory; precision?: string; sourceId: string }[];
-  testimonials: { id: string; content: string; authorCode?: string; date?: string }[];
+  testimonials: {
+    id: string;
+    content: string;
+    authorCode?: string;
+    date?: string;
+  }[];
   sources: Source[];
   media: { id: string; url: string; caption?: string }[];
   publishedAt: string; // ISO 8601
@@ -213,7 +248,7 @@ export interface ContributionCreate {
   ingredients?: { nom: string; quantite?: string; unite?: string }[];
   etapes?: string[];
   territoires?: string[];
-  sources?: { type: Source['type']; reference: string }[];
+  sources?: { type: Source["type"]; reference: string }[];
   mediaIds?: string[];
   contact?: { email?: string };
   declarationDroits: boolean;
@@ -222,7 +257,7 @@ export interface ContributionCreated {
   submissionId: string;
   /** Affiché UNE seule fois. Le serveur ne conserve que son empreinte. */
   trackingSecret: string;
-  status: 'SOUMISE';
+  status: "SOUMISE";
   message: string;
 }
 export interface ContributionTrackView {
@@ -235,20 +270,25 @@ export interface ContributionTrackView {
   updatedAt: string;
 }
 export interface ContributionRevision {
-  plat?: Partial<ContributionCreate['plat']>;
+  plat?: Partial<ContributionCreate["plat"]>;
   message: string;
 }
 
 /* ------------------------------------------------------------------ */
 /* Corrections & signalements (publics)                                */
 /* ------------------------------------------------------------------ */
-export const REPORT_REASONS = ['INEXACTE', 'SOURCE_MANQUANTE', 'DROITS_IMAGE', 'AUTRE'] as const;
+export const REPORT_REASONS = [
+  "INEXACTE",
+  "SOURCE_MANQUANTE",
+  "DROITS_IMAGE",
+  "AUTRE",
+] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
-  INEXACTE: 'Information inexacte',
-  SOURCE_MANQUANTE: 'Source manquante',
-  DROITS_IMAGE: 'Droits d’image',
-  AUTRE: 'Autre problème',
+  INEXACTE: "Information inexacte",
+  SOURCE_MANQUANTE: "Source manquante",
+  DROITS_IMAGE: "Droits d’image",
+  AUTRE: "Autre problème",
 };
 export interface CorrectionCreate {
   message: string;
@@ -264,7 +304,7 @@ export interface ReportCreate extends CorrectionCreate {
 /* ------------------------------------------------------------------ */
 export interface ModerationItem {
   id: string;
-  kind: 'CONTRIBUTION' | 'CORRECTION' | 'SIGNALEMENT';
+  kind: "CONTRIBUTION" | "CORRECTION" | "SIGNALEMENT";
   type: ContributionType | null;
   name: string;
   status: ContributionStatus | ReportStatus;
@@ -290,7 +330,7 @@ export interface AuditLogEntry {
   id: string;
   action: string;
   actorName: string;
-  actorRole: Role | 'SYSTEME';
+  actorRole: Role | "SYSTEME";
   target: string;
   before: string;
   after: string;
