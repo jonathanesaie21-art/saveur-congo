@@ -8,3 +8,4 @@ export { AdminSidebar, adminNavFor } from "./AdminSidebar";
 export type { AdminNavItem } from "./AdminSidebar";
 export { AdminBrand } from "./AdminBrand";
 export { AdminShell } from "./AdminShell";
+export { LiveSearch } from "./LiveSearch";
