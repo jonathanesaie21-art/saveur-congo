@@ -71,6 +71,8 @@ enum TerritoryType {
   DEPARTEMENT
   LOCALITE
 }
+// RG12 : un seul ADMINISTRATEUR, garanti par un index unique partiel créé en SQL
+// (migration 20261208210000_single_administrateur ; Prisma ne sait pas l'exprimer ici).
 
 model User {
   id           String     @id @default(cuid())

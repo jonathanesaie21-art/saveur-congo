@@ -7,6 +7,7 @@ import {
 } from "../../lib/contracts";
 import { DECISION_ACTIONS } from "../moderation/moderation";
 import { RECIPE_ACTIONS } from "../recipes-admin/recipe-admin";
+import { USER_ACTIONS } from "../users/users";
 
 /**
  * Historique et journal d'audit (M11, CV10).
@@ -21,6 +22,7 @@ export const AUDIT_ACTIONS: readonly string[] = [
   "Modification de catégorie",
   "Suppression de catégorie",
   ...Object.values(DECISION_ACTIONS),
+  ...Object.values(USER_ACTIONS),
   "Réponse à une correction",
 ];
 
@@ -29,7 +31,8 @@ export type AuditScope = { all: true } | { all: false; actorId: string };
 export const auditScope = (
   user: { id: string },
   canReadAll: boolean,
-): AuditScope => (canReadAll ? { all: true } : { all: false, actorId: user.id });
+): AuditScope =>
+  canReadAll ? { all: true } : { all: false, actorId: user.id };
 
 export interface AuditQuery {
   action?: string;
@@ -43,7 +46,8 @@ export interface AuditQuery {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const validDay = (value: string): string | undefined =>
-  DAY.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  DAY.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
   new Date(`${value}T00:00:00Z`).toISOString().startsWith(value)
     ? value
     : undefined;
@@ -110,7 +114,8 @@ export const toAuditEntry = (row: AuditRow): AuditLogEntry => ({
   id: row.id,
   action: row.action,
   actorName: row.actorName,
-  actorRole: row.actorRole && ROLES.includes(row.actorRole) ? row.actorRole : "SYSTEME",
+  actorRole:
+    row.actorRole && ROLES.includes(row.actorRole) ? row.actorRole : "SYSTEME",
   target: row.targetLabel,
   before: displayValue(row.before),
   after: displayValue(row.after),
