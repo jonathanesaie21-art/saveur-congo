@@ -5,7 +5,7 @@ const isRole = (value: unknown): value is Role => ROLES.includes(value as Role);
 
 /** Partie de la configuration sans accès base de données (réutilisée par proxy.ts). */
 export const authConfig = {
-  pages: { signIn: "/connexion" },
+  pages: { signIn: "/admin/login" },
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 8, // la session expire après 8 h

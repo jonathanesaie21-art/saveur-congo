@@ -110,3 +110,20 @@ test("proxy : Rédacteur sur /admin/users → 403, rubrique autorisée → accè
     type: "allow",
   });
 });
+test("proxy : /admin/login est ouvert aux non connectés, sans boucle de redirection", () => {
+  assert.deepEqual(decideAdminRoute(undefined, "login"), { type: "allow" });
+  assert.deepEqual(decideAdminRoute("INCONNU" as never, "login"), {
+    type: "allow",
+  });
+});
+
+test("proxy : un utilisateur déjà connecté quitte /admin/login pour son espace", () => {
+  assert.deepEqual(decideAdminRoute("REDACTEUR", "login"), {
+    type: "redirect",
+    to: "/admin/recipes",
+  });
+  assert.deepEqual(decideAdminRoute("ADMINISTRATEUR", "login"), {
+    type: "redirect",
+    to: "/admin/dashboard",
+  });
+});

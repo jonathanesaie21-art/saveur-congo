@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui";
-import { logout } from "@/app/(public)/connexion/actions";
+import { logout } from "@/app/admin/login/actions";
 
 /** Bouton de déconnexion (Server Action) : à placer dans l'en-tête de l'administration. */
 export function LogoutButton() {
