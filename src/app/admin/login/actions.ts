@@ -41,13 +41,13 @@ export async function login(formData: FormData) {
   } catch (error) {
     reason = failureOf(error) ?? "unavailable";
     if (reason === "unavailable")
-      console.error("[connexion] erreur inattendue :", error); // visible dans le terminal
+      console.error("[admin/login] erreur inattendue :", error); // visible dans le terminal
   }
 
   // La cause passe par l'URL : le serveur affiche le message, sans dépendre de l'état du formulaire.
   if (reason) {
     redirect(
-      `/connexion?${new URLSearchParams({ error: reason, email, callbackUrl: target })}`,
+      `/admin/login?${new URLSearchParams({ error: reason, email, callbackUrl: target })}`,
     );
   }
 
@@ -55,5 +55,5 @@ export async function login(formData: FormData) {
 }
 
 export async function logout() {
-  await signOut({ redirectTo: "/connexion" });
+  await signOut({ redirectTo: "/" });
 }

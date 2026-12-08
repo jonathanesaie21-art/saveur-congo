@@ -15,7 +15,7 @@ export default auth((request) => {
 
   switch (decision.type) {
     case "login": {
-      const login = new URL("/connexion", nextUrl);
+      const login = new URL("/admin/login", nextUrl);
       login.searchParams.set("callbackUrl", nextUrl.pathname + nextUrl.search);
       return NextResponse.redirect(login);
     }

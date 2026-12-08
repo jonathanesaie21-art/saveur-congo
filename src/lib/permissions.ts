@@ -47,11 +47,23 @@ export type AdminRouteDecision =
   | { type: "forbidden" }
   | { type: "allow" };
 
+/** Segment de la page de connexion : /admin/login. */
+export const ADMIN_LOGIN_SECTION = "login";
+
 export const decideAdminRoute = (
   role: Role | undefined,
   section: string | undefined,
 ): AdminRouteDecision => {
-  if (!role || !Object.hasOwn(SECTION_ACCESS, role)) return { type: "login" };
+  const known = !!role && Object.hasOwn(SECTION_ACCESS, role);
+
+  // /admin/login est la seule page ouverte aux non connectés ;
+  // un utilisateur déjà connecté est renvoyé vers son espace de travail.
+  if (section === ADMIN_LOGIN_SECTION)
+    return known
+      ? { type: "redirect", to: `/admin/${workspaceFor(role)}` }
+      : { type: "allow" };
+
+  if (!known) return { type: "login" };
   if (!section) return { type: "redirect", to: `/admin/${workspaceFor(role)}` };
   return canAccessSection(role, section)
     ? { type: "allow" }
