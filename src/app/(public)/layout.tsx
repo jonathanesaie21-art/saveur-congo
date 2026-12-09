@@ -1,0 +1,21 @@
+import type { ReactNode } from "react";
+import { PublicFooter, PublicHeader } from "@/components/layout/PublicChrome";
+
+/** Cadre du site public : en-tête, contenu, pied de page. L'administration a son propre layout (/admin). */
+export default function PublicLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-cream text-ink">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3 focus:underline"
+      >
+        Aller au contenu
+      </a>
+      <PublicHeader />
+      <div id="contenu" className="flex-1">
+        {children}
+      </div>
+      <PublicFooter />
+    </div>
+  );
+}
