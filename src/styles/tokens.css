@@ -1,13 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap");
+@import "tailwindcss";
 
 /*
  * Design tokens SaveurCongo (Tailwind v4).
  * Utiliser ces noms (bg-forest, text-clay-text, border-forest/20...) au lieu de hex en dur.
  */
 @theme {
-  --font-sans: 'DM Sans', sans-serif;
-  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
   --breakpoint-md: 50rem;
 
   --color-forest: #244b3a;
@@ -29,4 +29,16 @@
   --color-warning-bg: #f0e5cd;
   --color-warning-text: #725221;
   --color-neutral-bg: #eeeee7;
+
+  /* Image qui avance puis recule, en boucle (accueil). */
+  --animate-zoom-loop: zoom-loop 40s ease-in-out infinite;
+  @keyframes zoom-loop {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.12);
+    }
+  }
 }
