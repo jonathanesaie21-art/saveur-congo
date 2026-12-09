@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { DishCard } from "@/components/domain/DishCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState, Eyebrow } from "@/components/ui/Feedback";
@@ -45,6 +46,7 @@ export default function PlatsPage(props: PlatsProps) {
 }
 
 async function PlatsContent({ searchParams }: PlatsProps) {
+  await connection(); // lecture en base : rendu à chaque requête, jamais pré-généré
   const raw = await searchParams;
 
   let categories: Awaited<ReturnType<typeof listCategories>> = [];
