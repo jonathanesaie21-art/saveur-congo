@@ -21,6 +21,14 @@ export function PublicHeader() {
   );
 }
 
+/** Secours pendant le chargement de l'URL (routes dynamiques) : même en-tête, sans lien actif. */
+export function PublicHeaderFallback() {
+  const items = PUBLIC_NAV.map((item) => ({ ...item, active: false }));
+  return (
+    <SiteHeader items={items} ctaHref="/contribuer" linkComponent={Link} />
+  );
+}
+
 export function PublicFooter() {
   return (
     <SiteFooter

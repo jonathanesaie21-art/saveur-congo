@@ -1,5 +1,9 @@
-import type { ReactNode } from "react";
-import { PublicFooter, PublicHeader } from "@/components/layout/PublicChrome";
+import { Suspense, type ReactNode } from "react";
+import {
+  PublicFooter,
+  PublicHeader,
+  PublicHeaderFallback,
+} from "@/components/layout/PublicChrome";
 
 /** Cadre du site public : en-tête, contenu, pied de page. L'administration a son propre layout (/admin). */
 export default function PublicLayout({ children }: { children: ReactNode }) {
@@ -11,7 +15,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       >
         Aller au contenu
       </a>
-      <PublicHeader />
+      <Suspense fallback={<PublicHeaderFallback />}>
+        <PublicHeader />
+      </Suspense>
       <div id="contenu" className="flex-1">
         {children}
       </div>
