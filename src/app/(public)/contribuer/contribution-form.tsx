@@ -18,6 +18,7 @@ import {
   type ApiError,
   type Category,
   type ContributionCreated,
+  type ContributionType,
 } from "@/lib/contracts";
 import {
   LIMITS,
@@ -25,7 +26,6 @@ import {
   SOURCE_LABELS,
   STEPS,
   TYPE_COPY,
-  emptyIngredient,
   emptySource,
   initialState,
   remapFields,
@@ -67,7 +67,8 @@ function ListError({ message }: { message?: string }) {
 export function ContributionForm() {
   const router = useRouter();
   const [state, setState] = useState<FormState>(initialState);
-  const [step, setStep] = useState(-1); // -1 : choix du type, puis 0 à 2
+  const [started, setStarted] = useState(false); // le formulaire reste caché tant qu'on n'a pas cliqué sur « Continuer »
+  const [step, setStep] = useState(0); // étapes 0 à 2
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
@@ -101,6 +102,20 @@ export function ContributionForm() {
       );
     }
   };
+
+  const clearPrefix = (prefix: string) =>
+    setErrors((e) =>
+      Object.fromEntries(
+        Object.entries(e).filter(
+          ([key]) => key !== prefix && !key.startsWith(`${prefix}.`),
+        ),
+      ),
+    );
+
+  /** Première erreur d'une liste (« ingredients » ou « ingredients.2.nom »). */
+  const errorOf = (prefix: string) =>
+    errors[prefix] ??
+    Object.entries(errors).find(([key]) => key.startsWith(`${prefix}.`))?.[1];
 
   const focusFirstError = () =>
     requestAnimationFrame(() =>
@@ -183,8 +198,11 @@ export function ContributionForm() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (step === -1) go(0);
-    else if (step < REVIEW_STEP) next();
+    if (!started) {
+      setStarted(true);
+      setBanner("");
+      requestAnimationFrame(() => headingRef.current?.focus());
+    } else if (step < REVIEW_STEP) next();
     else if (!pending) void submit();
   };
 
@@ -203,426 +221,323 @@ export function ContributionForm() {
   const copy = TYPE_COPY[state.type];
   const category = categories.find((c) => c.id === state.categorieId);
   const parts = toRequest(state).body;
+  const isVariantGroup = state.type === "VARIANTE" || state.type === "APPELLATION";
+  const ingredientsText = state.ingredients
+    .map((i) => [i.quantite, i.unite, i.nom].filter(Boolean).join(" "))
+    .join("\n");
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate>
-      {step >= 0 && <Stepper steps={[...STEPS]} current={step} />}
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="mb-6 font-serif text-3xl outline-none"
-      >
-        {step === -1 ? "Que souhaitez-vous partager ?" : STEPS[step]}
-      </h2>
-      {banner && (
-        <div className="mb-6">
-          <Notice tone="error">{banner}</Notice>
-        </div>
+      <ContributionTypePicker
+        value={state.type}
+        onChange={(type) => set({ type })}
+        disabled={(started && step > 0) || pending}
+      />
+
+      {!started && (
+        <Button type="submit" icon="arrow">
+          Continuer
+        </Button>
       )}
 
-      {step === -1 && (
+      {started && (
         <>
-          <ContributionTypePicker
-            value={state.type}
-            onChange={(type) => set({ type })}
-          />
-          <Button type="submit" icon="arrow">
-            Continuer
-          </Button>
-        </>
-      )}
+          <Stepper steps={[...STEPS]} current={step} />
 
-      {step === 0 && (
-        <div className="space-y-6">
-          <Field label={copy.nom} required error={errors["plat.nom"]}>
-            <TextInput
-              value={state.nom}
-              onChange={(e) => set({ nom: e.target.value }, "plat.nom")}
-              maxLength={LIMITS.nom}
-              aria-invalid={!!errors["plat.nom"]}
-              autoComplete="off"
-            />
-          </Field>
-          <Field
-            label={copy.description}
-            required
-            error={errors["plat.description"]}
-          >
-            <TextArea
-              rows={6}
-              value={state.description}
-              onChange={(e) =>
-                set({ description: e.target.value }, "plat.description")
-              }
-              maxLength={LIMITS.description}
-              aria-invalid={!!errors["plat.description"]}
-            />
-          </Field>
-          {state.type === "PHOTO" && (
-            <Notice>
-              L&apos;envoi du fichier image n&apos;est pas encore disponible :
-              décrivez la photographie et indiquez où la retrouver.
-            </Notice>
-          )}
-          {categories.length > 0 && (
-            <Field label="Catégorie (facultatif)">
-              <Select
-                value={state.categorieId}
-                onChange={(e) => set({ categorieId: e.target.value })}
-                options={[
-                  { value: "", label: "Choisir une catégorie" },
-                  ...categories.map((c) => ({ value: c.id, label: c.name })),
-                ]}
-              />
-            </Field>
-          )}
+          <div className="border border-forest/15 bg-paper p-6 sm:p-10 lg:p-14">
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="mb-10 font-serif text-4xl outline-none sm:text-5xl"
+            >
+              {step === 0 ? CONTRIBUTION_TYPE_LABELS[state.type] : STEPS[step]}
+            </h2>
+            {banner && (
+              <div className="mb-6">
+                <Notice tone="error">{banner}</Notice>
+              </div>
+            )}
 
-          {showsRecipeParts(state.type) && (
-            <>
-              <fieldset>
-                <legend className="text-sm font-medium">
-                  Ingrédients
-                  {requiresRecipeParts(state.type) ? " *" : " (facultatif)"}
-                </legend>
-                <ListError message={errors.ingredients} />
-                {state.ingredients.map((ing, i) => (
-                  <div
-                    key={i}
-                    className="mt-3 grid gap-3 border border-forest/15 p-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
-                  >
-                    <Field
-                      label={`Ingrédient ${i + 1}`}
-                      error={errors[`ingredients.${i}.nom`]}
-                    >
-                      <TextInput
-                        value={ing.nom}
-                        onChange={(e) =>
-                          set(
-                            {
-                              ingredients: replaceAt(state.ingredients, i, {
-                                ...ing,
-                                nom: e.target.value,
-                              }),
-                            },
-                            `ingredients.${i}.nom`,
-                            "ingredients",
-                          )
-                        }
-                        maxLength={LIMITS.ingredient}
-                        aria-invalid={
-                          !!errors[`ingredients.${i}.nom`] ||
-                          (i === 0 && !!errors.ingredients)
-                        }
-                      />
-                    </Field>
-                    <Field
-                      label="Quantité"
-                      error={errors[`ingredients.${i}.quantite`]}
-                    >
-                      <TextInput
-                        value={ing.quantite}
-                        onChange={(e) =>
-                          set(
-                            {
-                              ingredients: replaceAt(state.ingredients, i, {
-                                ...ing,
-                                quantite: e.target.value,
-                              }),
-                            },
-                            `ingredients.${i}.quantite`,
-                          )
-                        }
-                        maxLength={LIMITS.quantite}
-                        aria-invalid={!!errors[`ingredients.${i}.quantite`]}
-                      />
-                    </Field>
-                    <Field
-                      label="Unité"
-                      error={errors[`ingredients.${i}.unite`]}
-                    >
-                      <TextInput
-                        value={ing.unite}
-                        onChange={(e) =>
-                          set(
-                            {
-                              ingredients: replaceAt(state.ingredients, i, {
-                                ...ing,
-                                unite: e.target.value,
-                              }),
-                            },
-                            `ingredients.${i}.unite`,
-                          )
-                        }
-                        maxLength={LIMITS.unite}
-                        aria-invalid={!!errors[`ingredients.${i}.unite`]}
-                      />
-                    </Field>
-                    {state.ingredients.length > 1 && (
-                      <Button
-                        variant="outline"
-                        aria-label={`Retirer l'ingrédient ${i + 1}`}
-                        onClick={() =>
-                          set({ ingredients: removeAt(state.ingredients, i) })
-                        }
-                      >
-                        Retirer
-                      </Button>
-                    )}
-                  </div>
-                ))}
-                <div className="mt-3">
-                  <Button
-                    variant="outline"
-                    icon="plus"
-                    disabled={state.ingredients.length >= LIMITS.ingredients}
-                    onClick={() =>
-                      set({
-                        ingredients: [...state.ingredients, emptyIngredient()],
-                      })
-                    }
-                  >
-                    Ajouter un ingrédient
-                  </Button>
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-sm font-medium">
-                  Préparation
-                  {requiresRecipeParts(state.type) ? " *" : " (facultatif)"}
-                </legend>
-                <ListError message={errors.etapes} />
-                {state.etapes.map((etape, i) => (
-                  <div
-                    key={i}
-                    className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
-                  >
-                    <Field
-                      label={`Étape ${i + 1}`}
-                      error={errors[`etapes.${i}`]}
-                    >
-                      <TextArea
-                        rows={2}
-                        value={etape}
-                        onChange={(e) =>
-                          set(
-                            {
-                              etapes: replaceAt(
-                                state.etapes,
-                                i,
-                                e.target.value,
-                              ),
-                            },
-                            `etapes.${i}`,
-                            "etapes",
-                          )
-                        }
-                        maxLength={LIMITS.etape}
-                        aria-invalid={
-                          !!errors[`etapes.${i}`] ||
-                          (i === 0 && !!errors.etapes)
-                        }
-                      />
-                    </Field>
-                    {state.etapes.length > 1 && (
-                      <Button
-                        variant="outline"
-                        aria-label={`Retirer l'étape ${i + 1}`}
-                        onClick={() =>
-                          set({ etapes: removeAt(state.etapes, i) })
-                        }
-                      >
-                        Retirer
-                      </Button>
-                    )}
-                  </div>
-                ))}
-                <div className="mt-3">
-                  <Button
-                    variant="outline"
-                    icon="plus"
-                    disabled={state.etapes.length >= LIMITS.etapes}
-                    onClick={() => set({ etapes: [...state.etapes, ""] })}
-                  >
-                    Ajouter une étape
-                  </Button>
-                </div>
-              </fieldset>
-            </>
-          )}
-        </div>
-      )}
-
-      {step === 1 && (
-        <div className="space-y-6">
-          <fieldset>
-            <legend className="text-sm font-medium">
-              Sources (facultatif)
-            </legend>
-            <p className="mt-1 text-xs leading-5 text-muted">
-              D&apos;où vient ce savoir ? Un témoignage, un livre, une
-              observation : cela aide la modération.
-            </p>
-            <ListError message={errors.sources} />
-            {state.sources.map((src, i) => (
-              <div
-                key={i}
-                className="mt-3 grid gap-3 border border-forest/15 p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
-              >
-                <Field label="Type de source">
-                  <Select
-                    value={src.type}
-                    options={SOURCE_OPTIONS}
-                    onChange={(e) =>
-                      set({
-                        sources: replaceAt(state.sources, i, {
-                          ...src,
-                          type: e.target.value as SourceType,
-                        }),
-                      })
-                    }
+            {step === 0 && (
+              <div className="space-y-6">
+                {isVariantGroup && (
+                  <Field label="Vous souhaitez proposer">
+                    <Select
+                      value={state.type}
+                      onChange={(e) =>
+                        set({ type: e.target.value as ContributionType })
+                      }
+                      options={[
+                        { value: "VARIANTE", label: "Une variante" },
+                        { value: "APPELLATION", label: "Une appellation" },
+                      ]}
+                    />
+                  </Field>
+                )}
+                <Field label={copy.nom} required error={errors["plat.nom"]}>
+                  <TextInput
+                    value={state.nom}
+                    onChange={(e) => set({ nom: e.target.value }, "plat.nom")}
+                    maxLength={LIMITS.nom}
+                    aria-invalid={!!errors["plat.nom"]}
+                    autoComplete="off"
                   />
                 </Field>
                 <Field
-                  label="Référence"
-                  error={errors[`sources.${i}.reference`]}
+                  label={copy.description}
+                  required
+                  error={errors["plat.description"]}
                 >
-                  <TextInput
-                    value={src.reference}
+                  <TextArea
+                    rows={7}
+                    value={state.description}
                     onChange={(e) =>
-                      set(
-                        {
-                          sources: replaceAt(state.sources, i, {
-                            ...src,
-                            reference: e.target.value,
-                          }),
-                        },
-                        `sources.${i}.reference`,
-                      )
+                      set({ description: e.target.value }, "plat.description")
                     }
-                    maxLength={LIMITS.source}
-                    aria-invalid={!!errors[`sources.${i}.reference`]}
-                    placeholder="Ex. : entretien avec une cuisinière de Pointe-Noire"
+                    maxLength={LIMITS.description}
+                    aria-invalid={!!errors["plat.description"]}
                   />
                 </Field>
-                <Button
-                  variant="outline"
-                  aria-label={`Retirer la source ${i + 1}`}
-                  onClick={() => set({ sources: removeAt(state.sources, i) })}
+                {state.type === "PHOTO" && (
+                  <Notice>
+                    L&apos;envoi du fichier image n&apos;est pas encore
+                    disponible : décrivez la photographie et indiquez où la
+                    retrouver.
+                  </Notice>
+                )}
+                {categories.length > 0 && (
+                  <Field label="Catégorie (facultatif)">
+                    <Select
+                      value={state.categorieId}
+                      onChange={(e) => set({ categorieId: e.target.value })}
+                      options={[
+                        { value: "", label: "Choisir une catégorie" },
+                        ...categories.map((c) => ({
+                          value: c.id,
+                          label: c.name,
+                        })),
+                      ]}
+                    />
+                  </Field>
+                )}
+
+                {showsRecipeParts(state.type) && (
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <Field
+                      label={`Ingrédients${requiresRecipeParts(state.type) ? " *" : " (facultatif)"}`}
+                      hint="Un ingrédient par ligne, avec sa quantité si vous la connaissez."
+                      error={errorOf("ingredients")}
+                    >
+                      <TextArea
+                        rows={8}
+                        value={ingredientsText}
+                        onChange={(e) => {
+                          set({
+                            ingredients: e.target.value
+                              .split("\n")
+                              .map((nom) => ({ nom, quantite: "", unite: "" })),
+                          });
+                          clearPrefix("ingredients");
+                        }}
+                        aria-invalid={!!errorOf("ingredients")}
+                      />
+                    </Field>
+                    <Field
+                      label={`Préparation${requiresRecipeParts(state.type) ? " *" : " (facultatif)"}`}
+                      hint="Une étape par ligne."
+                      error={errorOf("etapes")}
+                    >
+                      <TextArea
+                        rows={8}
+                        value={state.etapes.join("\n")}
+                        onChange={(e) => {
+                          set({ etapes: e.target.value.split("\n") });
+                          clearPrefix("etapes");
+                        }}
+                        aria-invalid={!!errorOf("etapes")}
+                      />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            )}
+
+          {step === 1 && (
+            <div className="space-y-6">
+              <fieldset>
+                <legend className="text-sm font-medium">
+                  Sources (facultatif)
+                </legend>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  D&apos;où vient ce savoir ? Un témoignage, un livre, une
+                  observation : cela aide la modération.
+                </p>
+                <ListError message={errors.sources} />
+                {state.sources.map((src, i) => (
+                  <div
+                    key={i}
+                    className="mt-3 grid gap-3 border border-forest/15 p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+                  >
+                    <Field label="Type de source">
+                      <Select
+                        value={src.type}
+                        options={SOURCE_OPTIONS}
+                        onChange={(e) =>
+                          set({
+                            sources: replaceAt(state.sources, i, {
+                              ...src,
+                              type: e.target.value as SourceType,
+                            }),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field
+                      label="Référence"
+                      error={errors[`sources.${i}.reference`]}
+                    >
+                      <TextInput
+                        value={src.reference}
+                        onChange={(e) =>
+                          set(
+                            {
+                              sources: replaceAt(state.sources, i, {
+                                ...src,
+                                reference: e.target.value,
+                              }),
+                            },
+                            `sources.${i}.reference`,
+                          )
+                        }
+                        maxLength={LIMITS.source}
+                        aria-invalid={!!errors[`sources.${i}.reference`]}
+                        placeholder="Ex. : entretien avec une cuisinière de Pointe-Noire"
+                      />
+                    </Field>
+                    <Button
+                      variant="outline"
+                      aria-label={`Retirer la source ${i + 1}`}
+                      onClick={() => set({ sources: removeAt(state.sources, i) })}
+                    >
+                      Retirer
+                    </Button>
+                  </div>
+                ))}
+                <div className="mt-3">
+                  <Button
+                    variant="outline"
+                    icon="plus"
+                    disabled={state.sources.length >= LIMITS.sources}
+                    onClick={() =>
+                      set({ sources: [...state.sources, emptySource()] })
+                    }
+                  >
+                    Ajouter une source
+                  </Button>
+                </div>
+              </fieldset>
+              <Field
+                label="Adresse e-mail (facultatif)"
+                error={errors["contact.email"]}
+                hint="Utilisée seulement si la modération a besoin de vous joindre. Le suivi se fait avec l'identifiant et le code secret."
+              >
+                <TextInput
+                  type="email"
+                  autoComplete="email"
+                  value={state.email}
+                  onChange={(e) => set({ email: e.target.value }, "contact.email")}
+                  maxLength={LIMITS.email}
+                  aria-invalid={!!errors["contact.email"]}
+                />
+              </Field>
+            </div>
+          )}
+
+          {step === REVIEW_STEP && (
+            <div className="space-y-6">
+              <dl className="space-y-3 border border-forest/20 bg-paper p-5 text-sm leading-6">
+                <div>
+                  <dt className="font-semibold">Type</dt>
+                  <dd>{CONTRIBUTION_TYPE_LABELS[state.type]}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">{copy.nom}</dt>
+                  <dd>{state.nom.trim()}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">{copy.description}</dt>
+                  <dd className="whitespace-pre-line break-words">
+                    {state.description.trim()}
+                  </dd>
+                </div>
+                {category && (
+                  <div>
+                    <dt className="font-semibold">Catégorie</dt>
+                    <dd>{category.name}</dd>
+                  </div>
+                )}
+                {showsRecipeParts(state.type) && (
+                  <div>
+                    <dt className="font-semibold">Contenu</dt>
+                    <dd>
+                      {parts.ingredients?.length ?? 0} ingrédient(s),{" "}
+                      {parts.etapes?.length ?? 0} étape(s)
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="font-semibold">Sources</dt>
+                  <dd>{parts.sources?.length ?? 0}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">E-mail</dt>
+                  <dd>{state.email.trim() || "Non renseigné"}</dd>
+                </div>
+              </dl>
+              <div>
+                <Checkbox
+                  checked={state.rights}
+                  onChange={(e) =>
+                    set({ rights: e.target.checked }, "declarationDroits")
+                  }
+                  aria-invalid={!!errors.declarationDroits}
                 >
-                  Retirer
+                  Je déclare avoir le droit de partager ce contenu et j&apos;accepte
+                  qu&apos;il soit examiné, puis éventuellement publié par
+                  SaveurCongo. *
+                </Checkbox>
+                <ListError message={errors.declarationDroits} />
+              </div>
+            </div>
+          )}
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted">* Champs obligatoires</p>
+              <div className="flex flex-wrap gap-3">
+                {step > 0 && (
+                  <Button
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => go(step - 1)}
+                  >
+                    Retour
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  icon={step === REVIEW_STEP ? "check" : "arrow"}
+                  disabled={pending}
+                >
+                  {step === REVIEW_STEP
+                    ? pending
+                      ? "Envoi…"
+                      : "Envoyer ma contribution"
+                    : "Continuer"}
                 </Button>
               </div>
-            ))}
-            <div className="mt-3">
-              <Button
-                variant="outline"
-                icon="plus"
-                disabled={state.sources.length >= LIMITS.sources}
-                onClick={() =>
-                  set({ sources: [...state.sources, emptySource()] })
-                }
-              >
-                Ajouter une source
-              </Button>
             </div>
-          </fieldset>
-          <Field
-            label="Adresse e-mail (facultatif)"
-            error={errors["contact.email"]}
-            hint="Utilisée seulement si la modération a besoin de vous joindre. Le suivi se fait avec l'identifiant et le code secret."
-          >
-            <TextInput
-              type="email"
-              autoComplete="email"
-              value={state.email}
-              onChange={(e) => set({ email: e.target.value }, "contact.email")}
-              maxLength={LIMITS.email}
-              aria-invalid={!!errors["contact.email"]}
-            />
-          </Field>
-        </div>
-      )}
-
-      {step === REVIEW_STEP && (
-        <div className="space-y-6">
-          <dl className="space-y-3 border border-forest/20 bg-paper p-5 text-sm leading-6">
-            <div>
-              <dt className="font-semibold">Type</dt>
-              <dd>{CONTRIBUTION_TYPE_LABELS[state.type]}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">{copy.nom}</dt>
-              <dd>{state.nom.trim()}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">{copy.description}</dt>
-              <dd className="whitespace-pre-line break-words">
-                {state.description.trim()}
-              </dd>
-            </div>
-            {category && (
-              <div>
-                <dt className="font-semibold">Catégorie</dt>
-                <dd>{category.name}</dd>
-              </div>
-            )}
-            {showsRecipeParts(state.type) && (
-              <div>
-                <dt className="font-semibold">Contenu</dt>
-                <dd>
-                  {parts.ingredients?.length ?? 0} ingrédient(s),{" "}
-                  {parts.etapes?.length ?? 0} étape(s)
-                </dd>
-              </div>
-            )}
-            <div>
-              <dt className="font-semibold">Sources</dt>
-              <dd>{parts.sources?.length ?? 0}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">E-mail</dt>
-              <dd>{state.email.trim() || "Non renseigné"}</dd>
-            </div>
-          </dl>
-          <div>
-            <Checkbox
-              checked={state.rights}
-              onChange={(e) =>
-                set({ rights: e.target.checked }, "declarationDroits")
-              }
-              aria-invalid={!!errors.declarationDroits}
-            >
-              Je déclare avoir le droit de partager ce contenu et j&apos;accepte
-              qu&apos;il soit examiné, puis éventuellement publié par
-              SaveurCongo. *
-            </Checkbox>
-            <ListError message={errors.declarationDroits} />
           </div>
-        </div>
-      )}
-
-      {step >= 0 && (
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            disabled={pending}
-            onClick={() => go(step - 1)}
-          >
-            Retour
-          </Button>
-          <Button
-            type="submit"
-            icon={step === REVIEW_STEP ? "check" : "arrow"}
-            disabled={pending}
-          >
-            {step === REVIEW_STEP
-              ? pending
-                ? "Envoi…"
-                : "Envoyer ma contribution"
-              : "Continuer"}
-          </Button>
-        </div>
+        </>
       )}
     </form>
   );
