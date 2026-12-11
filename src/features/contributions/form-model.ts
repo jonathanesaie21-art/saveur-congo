@@ -22,6 +22,8 @@ export interface FormState {
   sources: { type: SourceType; reference: string }[];
   email: string;
   rights: boolean;
+  /** Photographies déjà envoyées (POST /api/v1/media) : seul leur identifiant part avec la contribution. */
+  media: { id: string; name: string }[];
 }
 
 export const emptyIngredient = () => ({ nom: "", quantite: "", unite: "" });
@@ -37,10 +39,11 @@ export const initialState = (): FormState => ({
   sources: [],
   email: "",
   rights: false,
+  media: [],
 });
 
 /** Mêmes limites que contribution-schema.ts (le serveur reste la référence). */
-export const LIMITS = { nom: 120, description: 5000, ingredient: 100, quantite: 50, unite: 30, etape: 1500, source: 500, email: 254, ingredients: 60, etapes: 40, sources: 20 };
+export const LIMITS = { nom: 120, description: 5000, ingredient: 100, quantite: 50, unite: 30, etape: 1500, source: 500, email: 254, ingredients: 60, etapes: 40, sources: 20, media: 5 };
 
 /** Libellés adaptés au type choisi. */
 export const TYPE_COPY: Record<ContributionType, { nom: string; description: string }> = {
@@ -71,6 +74,8 @@ export function validateStep(step: number, s: FormState): Record<string, string>
     else tooLong(errors, "plat.nom", s.nom, LIMITS.nom);
     if (!filled(s.description)) errors["plat.description"] = "Obligatoire";
     else tooLong(errors, "plat.description", s.description, LIMITS.description);
+
+    if (s.type === "PHOTO" && !s.media.length) errors.mediaIds = "Ajoutez au moins une photographie.";
 
     if (showsRecipeParts(s.type)) {
       const ingredients = s.ingredients.filter((i) => filled(i.nom) || filled(i.quantite) || filled(i.unite));
@@ -150,6 +155,7 @@ export function toRequest(s: FormState): { body: ContributionCreate; rows: RowMa
     sources.push({ type: x.type, reference: x.reference.trim() });
   });
   if (sources.length) body.sources = sources;
+  if (s.type === "PHOTO" && s.media.length) body.mediaIds = s.media.map((m) => m.id);
   if (filled(s.email)) body.contact = { email: s.email.trim() };
 
   return { body, rows };

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/ui";
 import { PUBLIC_ID_PATTERN } from "@/features/contributions/tracking";
+import { listContributionMedia } from "@/features/media/media-queries";
 import { allowedDecisions } from "@/features/moderation/moderation";
 import { getModerationDetail } from "@/features/moderation/moderation-queries";
 import {
@@ -11,6 +12,7 @@ import {
   type ContributionStatus,
 } from "@/lib/contracts";
 import { can } from "@/lib/permissions";
+import { MediaRights } from "./media-rights";
 import { ModerationActions } from "./moderation-actions";
 
 export const metadata = { title: "Examen d'une contribution | SaveurCongo" };
@@ -47,6 +49,8 @@ export default async function ContributionDetailPage({
   const item = await getModerationDetail(id);
   if (!item) notFound();
 
+  const media = await listContributionMedia(item.id);
+  const canDecide = can(role, "moderation.decide");
   const decisions = can(role, "moderation.decide")
     ? allowedDecisions(item.status as ContributionStatus)
     : [];
@@ -77,6 +81,35 @@ export default async function ContributionDetailPage({
           <Block title="Ingrédients" text={item.ingredients} />
           <Block title="Préparation" text={item.preparation} />
           <Block title="Sources" text={item.sources} />
+          <section className="mt-8">
+            <h2 className="font-serif text-2xl">Photographies</h2>
+            {media.length === 0 ? (
+              <p className="mt-3 text-muted">Aucune photographie jointe.</p>
+            ) : (
+              <ul className="mt-4 grid gap-6 sm:grid-cols-2">
+                {media.map((m) => (
+                  <li key={m.id} className="border border-forest/15 p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={m.url}
+                      alt={m.caption || "Photographie jointe à la contribution"}
+                      className="aspect-[4/3] w-full bg-sand object-cover"
+                    />
+                    <p className="mt-3 text-sm">{m.caption || "Sans légende"}</p>
+                    <p className="text-xs text-muted">
+                      Auteur : {m.author || "non indiqué"}
+                    </p>
+                    <MediaRights
+                      id={m.id}
+                      declared={m.rightsDeclared}
+                      verified={m.rightsVerified}
+                      canDecide={canDecide}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <section className="mt-8">
             <h2 className="font-serif text-2xl">Droits</h2>
             <p className="mt-3">
