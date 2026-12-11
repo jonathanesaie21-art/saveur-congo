@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import {
   Checkbox,
   Field,
+  FileInput,
   Select,
   TextArea,
   TextInput,
@@ -43,6 +44,11 @@ const HTTP_MESSAGES: Record<number, string> = {
   415: "Envoi impossible. Rechargez la page et réessayez.",
   429: "Trop de demandes. Réessayez dans quelques minutes.",
 };
+const UPLOAD_ERRORS: Record<number, string> = {
+  413: "La photographie dépasse 2 Mo.",
+  415: "Format non autorisé : envoyez une image JPEG, PNG ou WebP.",
+  429: "Trop d'envois. Réessayez dans quelques minutes.",
+};
 const GENERIC_ERROR =
   "Une erreur est survenue. Vos réponses sont conservées : réessayez dans un instant.";
 const NETWORK_ERROR =
@@ -75,6 +81,13 @@ export function ContributionForm() {
   const [pending, setPending] = useState(false);
   // Le secret reste uniquement en mémoire, le temps de la page : rien n'est stocké dans le navigateur.
   const [receipt, setReceipt] = useState<ContributionCreated | null>(null);
+  // Envoi des photographies (type « photographie ») : chaque fichier part tout de suite vers /api/v1/media.
+  const [photoRights, setPhotoRights] = useState(false);
+  const [photoAuthor, setPhotoAuthor] = useState("");
+  const [photoCaption, setPhotoCaption] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [fileKey, setFileKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -116,6 +129,54 @@ export function ContributionForm() {
   const errorOf = (prefix: string) =>
     errors[prefix] ??
     Object.entries(errors).find(([key]) => key.startsWith(`${prefix}.`))?.[1];
+
+  const uploadPhoto = async (file: File) => {
+    setUploading(true);
+    setUploadError("");
+    try {
+      const data = new FormData();
+      data.set("file", file);
+      data.set("declarationDroits", "true");
+      if (photoAuthor.trim()) data.set("author", photoAuthor.trim());
+      if (photoCaption.trim()) data.set("caption", photoCaption.trim());
+      const res = await fetch("/api/v1/media", { method: "POST", body: data });
+      const json = (await res.json().catch(() => null)) as {
+        mediaId?: unknown;
+        error?: { message?: string };
+      } | null;
+      if (res.status === 201 && typeof json?.mediaId === "string") {
+        const item = { id: json.mediaId, name: file.name };
+        setState((s) => ({ ...s, media: [...s.media, item] }));
+        clearPrefix("mediaIds");
+        setFileKey((k) => k + 1);
+        return;
+      }
+      setUploadError(
+        UPLOAD_ERRORS[res.status] ??
+          json?.error?.message ??
+          "L'envoi de la photographie a échoué.",
+      );
+      setFileKey((k) => k + 1);
+    } catch {
+      setUploadError(NETWORK_ERROR);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const startAgain = () => {
+    setReceipt(null);
+    setState(initialState());
+    setErrors({});
+    setBanner("");
+    setStep(0);
+    setStarted(false);
+    setPhotoRights(false);
+    setPhotoAuthor("");
+    setPhotoCaption("");
+    setUploadError("");
+    window.scrollTo({ top: 0 });
+  };
 
   const focusFirstError = () =>
     requestAnimationFrame(() =>
@@ -211,6 +272,7 @@ export function ContributionForm() {
       <SubmissionReceipt
         submissionId={receipt.submissionId}
         trackingSecret={receipt.trackingSecret}
+        onNew={startAgain}
         onTrack={() =>
           router.push(`/suivi?id=${encodeURIComponent(receipt.submissionId)}`)
         }
@@ -299,11 +361,86 @@ export function ContributionForm() {
                   />
                 </Field>
                 {state.type === "PHOTO" && (
-                  <Notice>
-                    L&apos;envoi du fichier image n&apos;est pas encore
-                    disponible : décrivez la photographie et indiquez où la
-                    retrouver.
-                  </Notice>
+                  <fieldset className="space-y-4 border border-forest/15 bg-white p-5">
+                    <legend className="px-2 text-sm font-medium">
+                      Photographie *
+                    </legend>
+                    <p className="text-xs leading-5 text-muted">
+                      Image JPEG, PNG ou WebP, 2 Mo maximum (jusqu&apos;à{" "}
+                      {LIMITS.media}). Les vidéos ne sont pas acceptées pour
+                      l&apos;instant. La photographie reste privée tant que ses
+                      droits ne sont pas vérifiés par l&apos;équipe.
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Auteur de la photographie (facultatif)">
+                        <TextInput
+                          value={photoAuthor}
+                          onChange={(e) => setPhotoAuthor(e.target.value)}
+                          maxLength={120}
+                        />
+                      </Field>
+                      <Field label="Légende (facultatif)">
+                        <TextInput
+                          value={photoCaption}
+                          onChange={(e) => setPhotoCaption(e.target.value)}
+                          maxLength={300}
+                        />
+                      </Field>
+                    </div>
+                    <Checkbox
+                      checked={photoRights}
+                      onChange={(e) => setPhotoRights(e.target.checked)}
+                    >
+                      Je déclare avoir le droit de partager cette photographie.
+                      *
+                    </Checkbox>
+                    <label className="block text-sm font-medium">
+                      Choisir un fichier
+                      <FileInput
+                        key={fileKey}
+                        disabled={
+                          !photoRights ||
+                          uploading ||
+                          state.media.length >= LIMITS.media
+                        }
+                        onFile={(file) => file && void uploadPhoto(file)}
+                        onError={setUploadError}
+                      />
+                    </label>
+                    {!photoRights && (
+                      <p className="text-xs text-muted">
+                        Cochez la déclaration ci-dessus pour choisir un fichier.
+                      </p>
+                    )}
+                    {uploading && (
+                      <p role="status" className="text-sm">
+                        Envoi en cours…
+                      </p>
+                    )}
+                    {uploadError && <Notice tone="error">{uploadError}</Notice>}
+                    <ListError message={errors.mediaIds} />
+                    {state.media.length > 0 && (
+                      <ul className="space-y-2 text-sm">
+                        {state.media.map((m, i) => (
+                          <li
+                            key={m.id}
+                            className="flex flex-wrap items-center justify-between gap-3 border border-forest/15 px-3 py-2"
+                          >
+                            <span className="break-all">{m.name}</span>
+                            <Button
+                              variant="outline"
+                              aria-label={`Retirer la photographie ${m.name}`}
+                              onClick={() =>
+                                set({ media: removeAt(state.media, i) })
+                              }
+                            >
+                              Retirer
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </fieldset>
                 )}
                 {categories.length > 0 && (
                   <Field label="Catégorie (facultatif)">

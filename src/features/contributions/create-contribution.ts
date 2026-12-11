@@ -28,6 +28,17 @@ export async function createContribution(input: ParsedContribution): Promise<Con
     const category = await prisma.category.findUnique({ where: { id: input.plat.categorieId }, select: { id: true } });
     if (!category) fields["plat.categorieId"] = "Catégorie inconnue.";
   }
+  const mediaIds = input.mediaIds ?? [];
+  if (mediaIds.length) {
+    if (new Set(mediaIds).size !== mediaIds.length) fields.mediaIds = "Photographie en double.";
+    else {
+      // Seules des photographies envoyées et pas encore rattachées peuvent être jointes.
+      const free = await prisma.media.count({
+        where: { id: { in: mediaIds }, contributionId: null, recipeId: null },
+      });
+      if (free !== mediaIds.length) fields.mediaIds = "Photographie introuvable ou déjà utilisée.";
+    }
+  }
   if (Object.keys(fields).length) throw new ContributionReferenceError(fields);
 
   const secret = generateSecret();
@@ -38,19 +49,31 @@ export async function createContribution(input: ParsedContribution): Promise<Con
   for (let attempt = 0; attempt < 5; attempt++) {
     const publicId = generatePublicId();
     try {
-      await prisma.contribution.create({
-        data: {
-          publicId,
-          secretHash,
-          type: input.type,
-          status: "SOUMISE",
-          payload,
-          email: input.contact?.email || null,
-          rights: input.declarationDroits,
-          recipeId: input.recipeId ?? null,
-          categoryId: input.plat.categorieId ?? null,
-        },
-        select: { id: true },
+      await prisma.$transaction(async (tx) => {
+        const created = await tx.contribution.create({
+          data: {
+            publicId,
+            secretHash,
+            type: input.type,
+            status: "SOUMISE",
+            payload,
+            email: input.contact?.email || null,
+            rights: input.declarationDroits,
+            recipeId: input.recipeId ?? null,
+            categoryId: input.plat.categorieId ?? null,
+          },
+          select: { id: true },
+        });
+        if (mediaIds.length) {
+          // Verrou : une photographie ne peut appartenir qu'à une seule contribution.
+          const { count } = await tx.media.updateMany({
+            where: { id: { in: mediaIds }, contributionId: null, recipeId: null },
+            data: { contributionId: created.id },
+          });
+          if (count !== mediaIds.length) {
+            throw new ContributionReferenceError({ mediaIds: "Photographie introuvable ou déjà utilisée." });
+          }
+        }
       });
       return { submissionId: publicId, trackingSecret: secret, status: "SOUMISE", message: "Contribution reçue pour examen." };
     } catch (error) {

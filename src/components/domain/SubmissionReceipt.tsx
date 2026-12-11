@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '../ui/Button';
+import { Button, buttonClasses } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 
 /**
@@ -13,10 +13,13 @@ export function SubmissionReceipt({
   submissionId,
   trackingSecret,
   onTrack,
+  onNew,
 }: {
   submissionId: string;
   trackingSecret: string;
   onTrack: () => void;
+  /** Recommencer une nouvelle contribution (remet le formulaire à zéro, le secret quitte l'écran). */
+  onNew?: () => void;
 }) {
   const [copied, setCopied] = useState('');
   const copy = async (label: string, value: string) => {
@@ -53,9 +56,19 @@ export function SubmissionReceipt({
       <p className="mb-5 text-sm">
         Conservez ces deux informations : le code secret ne sera plus jamais affiché. Sans eux, le suivi est impossible.
       </p>
-      <Button icon="arrow" onClick={onTrack}>
-        Suivre ma contribution
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button icon="arrow" onClick={onTrack}>
+          Suivre ma contribution
+        </Button>
+        {onNew && (
+          <Button variant="outline" onClick={onNew}>
+            Partager un autre savoir
+          </Button>
+        )}
+        <a href="/" className={buttonClasses('outline')}>
+          Retour à l&apos;accueil
+        </a>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ModerationTable } from "@/components/admin";
@@ -29,11 +30,19 @@ const href = (params: Record<string, string | number | undefined>) => {
   return `/admin/contributions${text ? `?${text}` : ""}`;
 };
 
-export default async function ContributionsPage({
-  searchParams,
-}: {
+type ContributionsPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
-}) {
+};
+
+export default function ContributionsPage(props: ContributionsPageProps) {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+      <ContributionsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function ContributionsContent({ searchParams }: ContributionsPageProps) {
   const session = await auth();
   if (!can(session?.user?.role, "contribution.review")) redirect("/admin");
 
