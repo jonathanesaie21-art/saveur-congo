@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Eyebrow } from "@/components/ui/Feedback";
 import { TrackingClient } from "./tracking-client";
 
@@ -8,13 +9,7 @@ export const metadata = {
 
 type SearchParams = Promise<{ id?: string }>;
 
-export default async function SuiviPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const { id } = await searchParams;
-
+export default function SuiviPage(props: { searchParams: SearchParams }) {
   return (
     <main className="mx-auto min-h-[65vh] max-w-2xl px-6 py-16">
       <Eyebrow>Gardons le lien</Eyebrow>
@@ -23,7 +18,18 @@ export default async function SuiviPage({
         Munissez-vous de l’identifiant et du code secret affichés après votre
         envoi.
       </p>
-      <TrackingClient defaultId={id?.slice(0, 20)} />
+      <Suspense fallback={<p className="text-sm text-muted">Chargement…</p>}>
+        <TrackingSection {...props} />
+      </Suspense>
     </main>
   );
+}
+
+async function TrackingSection({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const { id } = await searchParams;
+  return <TrackingClient defaultId={id?.slice(0, 20)} />;
 }

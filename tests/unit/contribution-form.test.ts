@@ -84,6 +84,7 @@ test("le corps envoyé est accepté par le schéma et les règles du serveur", (
         type,
         sources: [{ type: "TEMOIGNAGE", reference: "Entretien T-004" }],
         email: "A@B.cd",
+        media: type === "PHOTO" ? [{ id: "a1b2c3d4e5f6a1b2c3d4e5f6", name: "photo.jpg" }] : [],
       }),
     );
     const parsed = contributionSchema.safeParse(body);
@@ -112,8 +113,12 @@ test("un témoignage n'envoie ni ingrédients ni étapes", () => {
   assert.equal(body.etapes, undefined);
 });
 
-test("aucun média n'est envoyé tant que l'upload (#13) n'existe pas", () => {
-  assert.equal("mediaIds" in toRequest(valid({ type: "PHOTO" })).body, false);
+test("les photographies envoyées sont jointes seulement à une contribution de type photo", () => {
+  const media = [{ id: "a1b2c3d4e5f6a1b2c3d4e5f6", name: "photo.jpg" }];
+  assert.deepEqual(toRequest(valid({ type: "PHOTO", media })).body.mediaIds, [media[0].id]);
+  assert.equal("mediaIds" in toRequest(valid({ type: "RECETTE", media })).body, false);
+  assert.ok(validateStep(0, valid({ type: "PHOTO", media: [] })).mediaIds);
+  assert.equal(validateStep(0, valid({ type: "PHOTO", media })).mediaIds, undefined);
 });
 
 test("les erreurs du serveur sont replacées sur les lignes affichées", () => {

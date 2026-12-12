@@ -60,7 +60,10 @@ test("type inconnu, droits non booléens et photos non disponibles : refusés", 
   const withoutRights: Record<string, unknown> = { ...valid() };
   delete withoutRights.declarationDroits;
   assert.equal(contributionSchema.safeParse(withoutRights).success, false);
-  assert.equal(contributionSchema.safeParse({ ...valid(), mediaIds: ["m1"] }).success, false);
+  assert.equal(contributionSchema.safeParse({ ...valid(), mediaIds: ["m1"] }).success, true);
+  assert.equal(contributionSchema.safeParse({ ...valid(), mediaIds: ["a", "b", "c", "d", "e", "f"] }).success,
+    false,
+  );
   assert.equal(contributionSchema.safeParse({ ...valid(), mediaIds: [] }).success, true);
 });
 
@@ -98,4 +101,11 @@ test("secret : stocké sous forme d'empreinte, vérifié sans tenir compte de la
   assert.equal(await verifySecret(secret.toLowerCase().replaceAll("-", " "), hash), true);
   assert.equal(await verifySecret("AAAA-AAAA-AAAA-AAAA", hash), false);
   assert.notEqual(await hashSecret(secret), hash); // sel aléatoire
+});
+
+test("une contribution de type photo exige au moins une photographie (422)", () => {
+  const parsed = contributionSchema.parse({ ...valid(), type: "PHOTO" });
+  assert.ok(checkBusinessRules(parsed).mediaIds);
+  const withMedia = contributionSchema.parse({ ...valid(), type: "PHOTO", mediaIds: ["a1b2c3d4e5f6a1b2c3d4e5f6"] });
+  assert.equal(checkBusinessRules(withMedia).mediaIds, undefined);
 });

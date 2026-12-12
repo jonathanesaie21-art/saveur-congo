@@ -1,40 +1,57 @@
 import { cn } from '../../lib/cn';
-import { CONTRIBUTION_TYPES, CONTRIBUTION_TYPE_LABELS, type ContributionType } from '../../lib/contracts';
+import type { ContributionType } from '../../lib/contracts';
 import { Icon, type IconName } from '../ui/Icon';
 
-const TYPE_ICONS: Record<ContributionType, IconName> = {
-  RECETTE: 'bowl',
-  VARIANTE: 'leaf',
-  APPELLATION: 'leaf',
-  PHOTO: 'plus',
-  TEMOIGNAGE: 'book',
-};
+interface TypeCard {
+  /** Types couverts par la carte (la carte « variante ou appellation » en regroupe deux). */
+  types: ContributionType[];
+  label: string;
+  icon: IconName;
+}
 
-/** Choix du type de contribution (étape 0 de /contribuer). */
+const CARDS: TypeCard[] = [
+  { types: ['RECETTE'], label: 'Proposer un plat', icon: 'bowl' },
+  { types: ['VARIANTE', 'APPELLATION'], label: 'Ajouter une variante ou une appellation', icon: 'leaf' },
+  { types: ['PHOTO'], label: 'Partager une photographie', icon: 'plus' },
+  { types: ['TEMOIGNAGE'], label: 'Raconter un témoignage culinaire', icon: 'book' },
+];
+
+/** Choix du type de contribution : 4 cartes en grille 2 × 2, au-dessus du formulaire de /contribuer. */
 export function ContributionTypePicker({
   value,
   onChange,
+  disabled = false,
 }: {
   value: ContributionType;
   onChange: (type: ContributionType) => void;
+  /** Verrouille le choix (une fois le formulaire avancé). */
+  disabled?: boolean;
 }) {
   return (
-    <div className="mb-9 grid gap-3 md:grid-cols-2" role="group" aria-label="Type de contribution">
-      {CONTRIBUTION_TYPES.map(t => (
-        <button
-          key={t}
-          type="button"
-          aria-pressed={value === t}
-          onClick={() => onChange(t)}
-          className={cn(
-            'flex min-h-24 items-center gap-4 border p-5 text-left text-sm',
-            value === t ? 'border-forest bg-sage ring-1 ring-forest' : 'border-forest/20',
-          )}
-        >
-          <Icon name={TYPE_ICONS[t]} />
-          {CONTRIBUTION_TYPE_LABELS[t]}
-        </button>
-      ))}
+    <div className="mb-10 grid gap-4 md:grid-cols-2" role="group" aria-label="Type de contribution">
+      {CARDS.map(card => {
+        const selected = card.types.includes(value);
+        return (
+          <button
+            key={card.label}
+            type="button"
+            aria-pressed={selected}
+            disabled={disabled}
+            onClick={() => onChange(selected ? value : card.types[0])}
+            className={cn(
+              'flex min-h-28 items-center border p-8 text-left text-lg transition-colors focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2',
+              selected ? 'border-2 border-forest bg-sage' : 'border-forest/20 bg-paper',
+              !selected && !disabled && 'hover:bg-sage/60',
+              disabled && !selected && 'cursor-not-allowed opacity-50',
+            )}
+          >
+            <span className="mr-5 text-forest">
+              <Icon name={card.icon} className="h-6 w-6" />
+            </span>
+            {card.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

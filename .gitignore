@@ -67,3 +67,6 @@ next-env.d.ts
 # garder le modèle de variables
 !.env.example
 prisma/generated
+
+# Fichiers envoyés par les contributeurs (privés, jamais commités)
+/.data/

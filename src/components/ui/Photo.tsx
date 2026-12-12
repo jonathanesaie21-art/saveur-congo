@@ -8,10 +8,12 @@ export interface PhotoProps {
   /** Décrire l'image. Pour une photo illustrative, l'indiquer (« Photographie illustrative — … »). */
   alt: string;
   className?: string;
+  /** Image principale visible dès l'arrivée (ex. accueil) : chargée tout de suite. Les autres sont chargées au défilement. */
+  priority?: boolean;
 }
 
 /** Image avec repli visuel si l'URL est absente ou en erreur. Remplaçable par next/image si les domaines sont configurés. */
-export function Photo({ src, alt, className }: PhotoProps) {
+export function Photo({ src, alt, className, priority = false }: PhotoProps) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -26,6 +28,16 @@ export function Photo({ src, alt, className }: PhotoProps) {
       </div>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} onError={() => setFailed(true)} className={cn('h-full w-full object-cover', className)} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={cn('h-full w-full object-cover', className)}
+    />
+  );
 }

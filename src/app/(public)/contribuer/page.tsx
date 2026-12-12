@@ -9,12 +9,13 @@ export const metadata = {
 
 export default function ContribuerPage() {
   return (
-    <main className="mx-auto min-h-[65vh] max-w-2xl px-6 py-16">
-      <Eyebrow>Transmettre</Eyebrow>
-      <h1 className="font-serif text-5xl">Partager un savoir</h1>
-      <p className="mb-10 mt-5 leading-7">
-        Aucun compte n&apos;est nécessaire. Votre contribution sera examinée
-        avant toute publication.
+    <main className="mx-auto min-h-[65vh] max-w-[1220px] px-6 py-14 lg:py-20">
+      <Eyebrow>Chaque savoir compte</Eyebrow>
+      <h1 className="font-serif text-5xl leading-[1.05] md:text-7xl">
+        Participer à la mémoire culinaire
+      </h1>
+      <p className="mb-14 mt-6 text-xl text-muted">
+        Partagez ce que vous savez, à votre rythme. Aucun compte nécessaire.
       </p>
       <ContributionForm />
     </main>

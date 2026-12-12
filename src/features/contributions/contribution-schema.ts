@@ -25,8 +25,7 @@ export const contributionSchema = z.object({
     .array(z.object({ type: z.enum(["ECRITE", "TEMOIGNAGE", "TERRAIN"], { error: "Type de source inconnu" }), reference: text(500) }))
     .max(20, "20 sources maximum")
     .optional(),
-  // L'envoi de photos arrive avec l'issue #13 : tant que l'upload n'existe pas, aucun média ne peut être rattaché.
-  mediaIds: z.array(z.string()).max(0, "L'ajout de photographies n'est pas encore disponible").optional(),
+  mediaIds: z.array(id).max(5, "5 photographies maximum").optional(),
   contact: z
     .object({
       email: z
@@ -62,6 +61,9 @@ export function checkBusinessRules(input: ParsedContribution): Record<string, st
   if (input.type === "RECETTE") {
     if (!input.ingredients?.length) violations.ingredients = "Au moins un ingrédient est requis pour proposer un plat.";
     if (!input.etapes?.length) violations.etapes = "Au moins une étape de préparation est requise pour proposer un plat.";
+  }  
+  if (input.type === "PHOTO" && !input.mediaIds?.length) {
+    violations.mediaIds = "Ajoutez au moins une photographie.";
   }
   return violations;
 }
