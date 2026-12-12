@@ -8,6 +8,7 @@ import {
 import { DECISION_ACTIONS } from "../moderation/moderation";
 import { RECIPE_ACTIONS } from "../recipes-admin/recipe-admin";
 import { USER_ACTIONS } from "../users/users";
+import { FEEDBACK_ACTIONS } from "../reports/reports";
 
 /**
  * Historique et journal d'audit (M11, CV10).
@@ -23,6 +24,7 @@ export const AUDIT_ACTIONS: readonly string[] = [
   "Suppression de catégorie",
   ...Object.values(DECISION_ACTIONS),
   ...Object.values(USER_ACTIONS),
+  ...Object.values(FEEDBACK_ACTIONS),
   "Réponse à une correction",
 ];
 
