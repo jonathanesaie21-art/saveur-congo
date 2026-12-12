@@ -90,6 +90,7 @@ export function ContributionForm() {
   const [fileKey, setFileKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -223,7 +224,7 @@ export function ContributionForm() {
       const res = await fetch("/api/v1/contributions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, website: honeypotRef.current?.value ?? "" }),
       });
       if (res.status === 201) {
         setReceipt((await res.json()) as ContributionCreated);
@@ -290,6 +291,12 @@ export function ContributionForm() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate>
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+       <label>
+         Ne pas remplir
+         <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+       </label>
+      </div>
       <ContributionTypePicker
         value={state.type}
         onChange={(type) => set({ type })}
