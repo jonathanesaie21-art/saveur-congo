@@ -114,7 +114,7 @@ export function AdminShell({
             </div>
           </div>
         </header>
-        <main id="contenu" className="px-4 py-10 lg:px-10">
+        <main id="contenu" tabIndex={-1} className="px-4 py-10 focus:outline-none lg:px-10">
           {children}
         </main>
       </div>
