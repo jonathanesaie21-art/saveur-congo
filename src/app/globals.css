@@ -5,3 +5,22 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+/* Accessibilité (CV12) */
+
+/* Repère de focus visible partout au clavier (les composants qui définissent leur propre style le gardent). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+/* Animations et transitions supprimées si l'utilisateur le demande dans son système. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

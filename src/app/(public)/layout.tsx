@@ -18,7 +18,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<PublicHeaderFallback />}>
         <PublicHeader />
       </Suspense>
-      <div id="contenu" className="flex-1">
+      <div id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </div>
       <PublicFooter />

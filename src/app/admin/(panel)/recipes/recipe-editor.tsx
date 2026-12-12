@@ -260,9 +260,8 @@ export function RecipeEditor({
               {form.ingredients.map((i, n) => (
                 <div
                   key={n}
-                  className="mt-3 grid grid-cols-[1fr_90px_90px_auto] items-end gap-2"
-                >
-                  <label className="text-sm">
+                  className="mt-3 grid grid-cols-2 items-end gap-2 sm:grid-cols-[1fr_90px_90px_auto]">
+                   <label className="col-span-2 text-sm sm:col-span-1">
                     Nom
                     <TextInput
                       value={i.name}
