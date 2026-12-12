@@ -3,7 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/ui";
 import { PUBLIC_ID_PATTERN } from "@/features/contributions/tracking";
-import { listContributionMedia } from "@/features/media/media-queries";
+import {
+  listAttachableRecipes,
+  listContributionMedia,
+} from "@/features/media/media-queries";
 import { allowedDecisions } from "@/features/moderation/moderation";
 import { getModerationDetail } from "@/features/moderation/moderation-queries";
 import {
@@ -13,6 +16,7 @@ import {
 } from "@/lib/contracts";
 import { can } from "@/lib/permissions";
 import { MediaRights } from "./media-rights";
+import { MediaAttach } from "./media-attach";
 import { ModerationActions } from "./moderation-actions";
 
 export const metadata = { title: "Examen d'une contribution | SaveurCongo" };
@@ -51,6 +55,9 @@ export default async function ContributionDetailPage({
 
   const media = await listContributionMedia(item.id);
   const canDecide = can(role, "moderation.decide");
+  const canAttach = can(role, "recipe.publish");
+  const recipes =
+    canAttach && media.length ? await listAttachableRecipes() : [];
   const decisions = can(role, "moderation.decide")
     ? allowedDecisions(item.status as ContributionStatus)
     : [];
@@ -105,6 +112,16 @@ export default async function ContributionDetailPage({
                       verified={m.rightsVerified}
                       canDecide={canDecide}
                     />
+                                        {canAttach && (
+                    <MediaAttach
+                        id={m.id}
+                        rightsVerified={m.rightsVerified}
+                        recipeId={m.recipeId}
+                        recipeName={m.recipe?.name ?? null}
+                        isPrimary={m.isPrimary}
+                        recipes={recipes}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>

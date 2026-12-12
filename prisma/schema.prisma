@@ -237,6 +237,7 @@ model Media {
   sourceUrl      String?
   rightsDeclared Boolean       @default(false)
   rightsVerified Boolean       @default(false)
+  isPrimary      Boolean       @default(false) // photo principale de la fiche
   recipeId       String?
   recipe         Recipe?       @relation(fields: [recipeId], references: [id])
   contributionId String?

@@ -36,7 +36,12 @@ export async function listRecipes(q: Query): Promise<Paginated<RecipeSummary>> {
         name: true,
         description: true,
         category: { select: { id: true, slug: true, name: true } },
-        media: { where: { rightsVerified: true }, select: { url: true }, take: 1 },
+                media: {
+          where: { rightsVerified: true },
+          orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
+          select: { url: true },
+          take: 1,
+        },
       },
     }),
   ]);
