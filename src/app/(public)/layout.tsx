@@ -1,4 +1,6 @@
 import { Suspense, type ReactNode } from "react";
+import { AccountLinks } from "@/components/layout/AccountLinks";
+import { FlashBanner } from "@/components/layout/FlashBanner";
 import {
   PublicFooter,
   PublicHeader,
@@ -16,7 +18,21 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         Aller au contenu
       </a>
       <Suspense fallback={<PublicHeaderFallback />}>
-        <PublicHeader />
+        <PublicHeader
+          account={
+            <Suspense fallback={null}>
+              <AccountLinks variant="bar" />
+            </Suspense>
+          }
+          accountMenu={
+            <Suspense fallback={null}>
+              <AccountLinks variant="menu" />
+            </Suspense>
+          }
+        />
+      </Suspense>
+      <Suspense>
+        <FlashBanner />
       </Suspense>
       <div id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

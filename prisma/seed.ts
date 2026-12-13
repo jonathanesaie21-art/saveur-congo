@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { normalize } from "../src/lib/normalize";
 import { hashPassword } from "../src/server/password";
 import { PrismaClient } from "./generated/client";
+import { readRolePasswords } from "./seed-passwords";
 
 type Category = { slug: string; name: string };
 type Recipe = { slug: string; name: string; category: string; description: string; ingredients: string[] };
@@ -62,10 +63,8 @@ async function main() {
 
   const data = loadData();
   const local = isLocalDevelopment(url);
-  const password = process.env.SEED_PASSWORD ?? "";
-  if (local && password.length < 12) {
-    throw new Error("Ajoutez SEED_PASSWORD (12 caractères minimum) dans le fichier .env.");
-  }
+  // Un mot de passe par rôle (12 caractères minimum, tous différents), lus dans .env.
+  const passwords = local ? readRolePasswords(process.env) : null;
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   try {
@@ -75,7 +74,7 @@ async function main() {
     }
     console.log(`Catégories : ${data.categories.length}`);
 
-    if (!local) {
+        if (!local || !passwords) {
       console.log("Hors développement local : ni plats de démonstration ni comptes de test.");
       return;
     }
@@ -117,7 +116,7 @@ async function main() {
       await prisma.user.upsert({
         where: { email: account.email },
         update: {},
-        create: { ...account, passwordHash: await hashPassword(password) },
+                create: { ...account, passwordHash: await hashPassword(passwords[account.role]) },
       });
     }
     console.log("Comptes de test vérifiés.");

@@ -316,3 +316,22 @@ model Notification {
   createdAt      DateTime           @default(now())
   sentAt         DateTime?
 }
+
+enum MemberProvider {
+  PASSWORD
+  GOOGLE
+}
+
+/// Compte du public (jamais d'accès à l'administration).
+model Member {
+  id               String         @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String         @unique
+  passwordHash     String?
+  provider         MemberProvider @default(PASSWORD)
+  emailVerified    Boolean        @default(false)
+  notifyNewRecipes Boolean        @default(false)
+  enabled          Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+}
