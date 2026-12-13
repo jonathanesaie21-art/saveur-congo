@@ -12,6 +12,7 @@ export const AUTH_FAILURES = [
   "disabled", // compte désactivé, mot de passe correct (champ e-mail)
   "missing_password", // mot de passe vide (champ mot de passe)
   "wrong_password", // mot de passe incorrect (champ mot de passe)
+  "google_only", // compte créé avec Google, sans mot de passe (champ e-mail)
 ] as const;
 export type AuthFailure = (typeof AUTH_FAILURES)[number];
 export type AuthResult =

@@ -5,24 +5,27 @@ const isRole = (value: unknown): value is Role => ROLES.includes(value as Role);
 
 /** Partie de la configuration sans accès base de données (réutilisée par proxy.ts). */
 export const authConfig = {
-  pages: { signIn: "/admin/login" },
+  pages: { signIn: "/connexion", error: "/connexion" },
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 8, // la session expire après 8 h
   },
-  providers: [], // le provider Credentials est ajouté dans src/auth.ts
+  providers: [], // Credentials et Google sont ajoutés dans src/auth.ts
   callbacks: {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id as string;
         token.role = user.role;
+        token.kind = user.kind ?? "staff";
       }
       return token;
     },
     session({ session, token }) {
-      if (typeof token.id === "string" && isRole(token.role)) {
+      if (typeof token.id === "string") {
         session.user.id = token.id;
-        session.user.role = token.role;
+        session.user.kind = token.kind === "member" ? "member" : "staff";
+        // Un membre du public n'a jamais de rôle : l'administration lui reste fermée.
+        if (isRole(token.role)) session.user.role = token.role;
       }
       return session;
     },

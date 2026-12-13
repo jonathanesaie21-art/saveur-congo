@@ -32,8 +32,9 @@ async function pendingCounts(canReview: boolean) {
 async function AdminFrame({ children }: { children: ReactNode }) {
   // Le proxy filtre déjà : seconde barrière.
   const session = await auth();
-  if (!session?.user?.role) redirect("/admin/login");
-  const { role, name, email } = session.user;
+  const role = session?.user?.role;
+  if (!role) redirect("/connexion");
+  const { name, email } = session.user;
 
   const counts = await pendingCounts(can(role, "contribution.review"));
   const badges: Partial<Record<Section, number>> = {

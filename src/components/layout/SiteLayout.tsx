@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ElementType } from "react";
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { buttonClasses } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -42,13 +42,19 @@ export function BrandLogo({
 export function SiteHeader({
   items,
   ctaHref,
-  ctaLabel = "Partager un savoir",
+   ctaLabel = "Partager un savoir",
   linkComponent,
+  account,
+  accountMenu,
 }: {
   items: SiteNavItem[];
   ctaHref: string;
   ctaLabel?: string;
   linkComponent?: ElementType;
+  /** Zone compte de la barre (grands écrans). */
+  account?: ReactNode;
+  /** Zone compte du menu mobile. */
+  accountMenu?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -101,6 +107,7 @@ export function SiteHeader({
             </Link>
           ))}
         </nav>
+        {account && <div className="hidden items-center xl:flex">{account}</div>}
         <div className="ml-auto hidden md:block xl:ml-0">
           <Link href={ctaHref} className={buttonClasses("primary")}>
             {ctaLabel} <Icon name="plus" />
@@ -122,7 +129,7 @@ export function SiteHeader({
             id="menu-mobile"
             className="absolute left-0 right-0 top-full border-b bg-cream p-6 shadow-lg xl:hidden"
             aria-label="Navigation mobile"
-          >
+          >  {accountMenu && <div className="mb-3 border-b border-forest/20 pb-3">{accountMenu}</div>}
             {items.map((n) => (
               <Link
                 key={n.href}
