@@ -24,6 +24,8 @@ export const MEDIA_ID_PATTERN = /^[a-f0-9]{24}$/;
 export const MEDIA_ACTIONS = {
   verified: "Validation des droits d'une photographie",
   unverified: "Retrait de la validation des droits d'une photographie",
+  attached: "Rattachement d'une photographie à une fiche",
+  detached: "Retrait d'une photographie d'une fiche",
 } as const;
 
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>

@@ -76,7 +76,7 @@ export async function getPublishedRecipe(
       },
       media: {
         where: { rightsVerified: true },
-        orderBy: { id: "asc" },
+        orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
         select: { id: true, url: true, caption: true },
       },
     },
