@@ -46,9 +46,10 @@ const MATRIX = {
     "reports",
     "history",
     "users",
+    "settings",
   ],
-  MODERATEUR: ["contributions", "reports", "history"],
-  REDACTEUR: ["recipes", "history"],
+  MODERATEUR: ["contributions", "reports", "history", "settings"],
+  REDACTEUR: ["recipes", "history", "settings"],
 } as const;
 
 test("matrice complète : chaque rôle n'accède qu'à ses rubriques", () => {

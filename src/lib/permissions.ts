@@ -11,6 +11,7 @@ export const SECTIONS = [
   "reports",
   "history",
   "users",
+  "settings",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
@@ -21,12 +22,13 @@ export const SECTION_LABELS: Record<Section, string> = {
   reports: "Corrections et signalements",
   history: "Historique",
   users: "Utilisateurs et rôles",
+  settings: "Paramètres",
 };
 
 const SECTION_ACCESS: Record<Role, readonly Section[]> = {
   ADMINISTRATEUR: SECTIONS,
-  MODERATEUR: ["contributions", "reports", "history"],
-  REDACTEUR: ["recipes", "history"],
+  MODERATEUR: ["contributions", "reports", "history", "settings"],
+  REDACTEUR: ["recipes", "history", "settings"],
 };
 
 export const canAccessSection = (role: Role, section: string): boolean =>

@@ -52,9 +52,9 @@ function isLocalDevelopment(url: string): boolean {
 }
 
 const accounts = [
-  { email: "admin@saveurcongo.demo", name: "Camille · Démo", role: "ADMINISTRATEUR" },
-  { email: "moderateur@saveurcongo.demo", name: "Alex · Démo", role: "MODERATEUR" },
-  { email: "redacteur@saveurcongo.demo", name: "Claude · Démo", role: "REDACTEUR" },
+  { email: "admin@saveurcongo.demo", name: "Camille · Démo", firstName: "Camille", lastName: "Démo", role: "ADMINISTRATEUR" },
+  { email: "moderateur@saveurcongo.demo", name: "Alex · Démo", firstName: "Alex", lastName: "Démo", role: "MODERATEUR" },
+  { email: "redacteur@saveurcongo.demo", name: "Claude · Démo", firstName: "Claude", lastName: "Démo", role: "REDACTEUR" },
 ] as const;
 
 async function main() {

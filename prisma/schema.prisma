@@ -71,18 +71,41 @@ enum TerritoryType {
   DEPARTEMENT
   LOCALITE
 }
+
+enum MemberProvider {
+  PASSWORD
+  GOOGLE
+}
+
 // RG12 : un seul ADMINISTRATEUR, garanti par un index unique partiel créé en SQL
 // (migration 20261208210000_single_administrateur ; Prisma ne sait pas l'exprimer ici).
 
 model User {
   id           String     @id @default(cuid())
-  name         String
+  name         String     // « Prénom Nom », affiché partout
+  firstName    String     @default("")
+  lastName     String     @default("")
   email        String     @unique
   passwordHash String
+  passwordChangedAt DateTime? // les sessions ouvertes avant cette date sont refusées
   role         Role
   enabled      Boolean    @default(true)
   createdAt    DateTime   @default(now())
   auditLogs    AuditLog[]
+  emailChanges EmailChangeRequest[]
+}
+
+/// Demande de changement d'e-mail en attente de confirmation (le lien reçu par courrier contient le jeton).
+model EmailChangeRequest {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  newEmail  String
+  tokenHash String   @unique // empreinte SHA-256 : le jeton lui-même n'est jamais stocké
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model Category {
@@ -98,7 +121,7 @@ model Recipe {
   id            String             @id @default(cuid())
   slug          String             @unique
   name          String
-  searchName    String             // minuscules, sans accents
+  searchName    String // minuscules, sans accents
   description   String
   steps         String[]
   history       String?
@@ -123,10 +146,10 @@ model Recipe {
 }
 
 model Variant {
-  id       String   @id @default(cuid())
-  recipeId String
-  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  name     String
+  id          String              @id @default(cuid())
+  recipeId    String
+  recipe      Recipe              @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name        String
   context     String?
   servings    Int?
   steps       String[]
@@ -146,9 +169,9 @@ model VariantIngredient {
 }
 
 model Ingredient {
-  id             String             @id @default(cuid())
+  id             String              @id @default(cuid())
   name           String
-  normalizedName String             @unique // minuscules, sans accents
+  normalizedName String              @unique // minuscules, sans accents
   recipes        RecipeIngredient[]
   variants       VariantIngredient[]
 }
@@ -245,39 +268,42 @@ model Media {
 }
 
 model Contribution {
-  id         String             @id @default(cuid())
-  publicId   String             @unique // SC-XXXXXXXX
-  secretHash String
-  type       ContributionType
-  status     ContributionStatus @default(SOUMISE)
-  payload    Json
+  id               String             @id @default(cuid())
+  publicId         String             @unique // SC-XXXXXXXX
+  secretHash       String
+  type             ContributionType
+  status           ContributionStatus @default(SOUMISE)
+  payload          Json
   email            String?
   moderatorComment String?
-  rights           Boolean          @default(false)
-  recipeId   String?
-  recipe     Recipe?            @relation(fields: [recipeId], references: [id])
-  categoryId String?
-  category   Category?          @relation(fields: [categoryId], references: [id])
-  createdAt  DateTime           @default(now())
-  updatedAt  DateTime           @updatedAt
-  media      Media[]
+  rights           Boolean            @default(false)
+  recipeId         String?
+  recipe           Recipe?            @relation(fields: [recipeId], references: [id])
+  categoryId       String?
+  category         Category?          @relation(fields: [categoryId], references: [id])
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  media            Media[]
   notifications    Notification[]
+  memberId         String?
+  member           Member?            @relation(fields: [memberId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
+  @@index([memberId])
 }
 
 model Feedback {
-  id        String         @id @default(cuid())
-  publicId  String         @unique
+  id        String        @id @default(cuid())
+  publicId  String        @unique
   kind      FeedbackKind
-  status    ReportStatus   @default(SIGNALEMENT_EN_ATTENTE)
+  status    ReportStatus  @default(SIGNALEMENT_EN_ATTENTE)
   recipeId  String
-  recipe    Recipe         @relation(fields: [recipeId], references: [id])
+  recipe    Recipe        @relation(fields: [recipeId], references: [id])
   content   String
   reason    ReportReason?
   reference String?
   email     String?
-  createdAt DateTime       @default(now())
+  createdAt DateTime      @default(now())
 
   @@index([kind, status])
 }
@@ -287,7 +313,7 @@ model AuditLog {
   actorId     String?
   actor       User?    @relation(fields: [actorId], references: [id])
   actorName   String
-  actorRole   Role?    // null = SYSTEME
+  actorRole   Role? // null = SYSTEME
   action      String
   targetType  String
   targetId    String
@@ -317,11 +343,6 @@ model Notification {
   sentAt         DateTime?
 }
 
-enum MemberProvider {
-  PASSWORD
-  GOOGLE
-}
-
 /// Compte du public (jamais d'accès à l'administration).
 model Member {
   id               String         @id @default(cuid())
@@ -332,6 +353,23 @@ model Member {
   provider         MemberProvider @default(PASSWORD)
   emailVerified    Boolean        @default(false)
   notifyNewRecipes Boolean        @default(false)
-  enabled          Boolean        @default(true)
-  createdAt        DateTime       @default(now())
+
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  recordSearches Boolean @default(true)
+
+  contributions Contribution[]
+  searches      MemberSearch[]
+}
+
+/// Historique des recherches d'un membre (visible par lui seul, purgé après 90 jours).
+model MemberSearch {
+  id        String   @id @default(cuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  query     String
+  createdAt DateTime @default(now())
+
+  @@index([memberId, createdAt])
 }

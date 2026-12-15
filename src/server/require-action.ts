@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import type { ApiError } from "@/lib/contracts";
 import { can, type Action } from "@/lib/permissions";
+import { isSessionRevoked } from "@/features/settings/settings";
 import { prisma } from "@/server/db";
 
 const fail = (status: number, error: ApiError["error"]) => Response.json({ error }, { status });
@@ -22,9 +23,9 @@ export async function requireAction(action: Action) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, role: true, enabled: true },
+    select: { id: true, name: true, role: true, enabled: true, passwordChangedAt: true },
   });
-  if (!user || !user.enabled) {
+  if (!user || !user.enabled || isSessionRevoked(session.user.signedAt, user.passwordChangedAt)) {
     return { ok: false as const, response: fail(401, { code: "UNAUTHENTICATED", message: "Connexion requise." }) };
   }
   if (!can(user.role, action)) {

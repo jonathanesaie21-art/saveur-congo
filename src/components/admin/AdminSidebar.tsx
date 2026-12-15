@@ -17,6 +17,7 @@ const SECTION_ICONS: Record<Section, IconName> = {
   reports: "flag",
   history: "clock",
   users: "users",
+  settings: "settings",
 };
 
 export interface AdminNavItem {

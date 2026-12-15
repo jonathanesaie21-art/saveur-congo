@@ -2,7 +2,7 @@ import { cn } from '../../lib/cn';
 
 export type IconName =
   | 'arrow' | 'leaf' | 'search' | 'menu' | 'close' | 'book' | 'plus' | 'check' | 'bowl'
-  | 'grid' | 'inbox' | 'flag' | 'clock' | 'users' | 'copy';
+  | 'grid' | 'inbox' | 'flag' | 'clock' | 'users' | 'copy' | 'settings';
 
 const PATHS: Record<IconName, string> = {
   arrow: 'M4 12h16m-6-6 6 6-6 6',
@@ -20,6 +20,7 @@ const PATHS: Record<IconName, string> = {
   clock: 'M12 7v5l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
   users: 'M15 21v-3c0-5-12-5-12 0v3m18 0v-3q0-4-4-4M12 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m4-3a3 3 0 0 1 0 6',
   copy: 'M8 8h12v12H8zM4 16V4h12',
+  settings: 'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M15 4v4m-8 2v4m10 2v4',
 };
 
 export interface IconProps {
