@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { auth } from "@/auth";
 import { AdminShell, adminNavFor } from "@/components/admin";
+import { staffFromSession } from "@/features/settings/current-staff";
 import { ROLE_LABELS } from "@/lib/contracts";
 import { can, type Section } from "@/lib/permissions";
 import { prisma } from "@/server/db";
@@ -30,11 +32,16 @@ async function pendingCounts(canReview: boolean) {
 }
 
 async function AdminFrame({ children }: { children: ReactNode }) {
+  await connection();
   // Le proxy filtre déjà : seconde barrière.
   const session = await auth();
-  const role = session?.user?.role;
-  if (!role) redirect("/connexion");
-  const { name, email } = session.user;
+  if (!session?.user?.role) redirect("/connexion");
+
+  // Relecture en base : compte suspendu, rôle changé ou mot de passe changé depuis la connexion.
+  const account = await staffFromSession(session.user);
+  if (!account) redirect("/api/session-expiree");
+  const role = account.role;
+  const { name, email } = account;
 
   const counts = await pendingCounts(can(role, "contribution.review"));
   const badges: Partial<Record<Section, number>> = {

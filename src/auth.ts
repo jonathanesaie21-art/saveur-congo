@@ -82,6 +82,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id as string;
         token.role = user.role;
         token.kind = user.kind ?? "staff";
+        token.signedAt = Math.floor(Date.now() / 1000);
       }
       return token;
     },

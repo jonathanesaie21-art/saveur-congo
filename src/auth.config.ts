@@ -17,6 +17,7 @@ export const authConfig = {
         token.id = user.id as string;
         token.role = user.role;
         token.kind = user.kind ?? "staff";
+        token.signedAt = Math.floor(Date.now() / 1000);
       }
       return token;
     },
@@ -26,6 +27,7 @@ export const authConfig = {
         session.user.kind = token.kind === "member" ? "member" : "staff";
         // Un membre du public n'a jamais de rôle : l'administration lui reste fermée.
         if (isRole(token.role)) session.user.role = token.role;
+        if (typeof token.signedAt === "number") session.user.signedAt = token.signedAt;
       }
       return session;
     },

@@ -8,7 +8,13 @@ declare module "next-auth" {
     kind?: "staff" | "member";
   }
   interface Session {
-    user: { id: string; role?: Role; kind: "staff" | "member" } & DefaultSession["user"];
+    user: {
+      id: string;
+      role?: Role;
+      kind: "staff" | "member";
+      /** Seconde de connexion : sert à refuser une session ouverte avant un changement de mot de passe. */
+      signedAt?: number;
+    } & DefaultSession["user"];
   }
 }
 
@@ -17,5 +23,6 @@ declare module "next-auth/jwt" {
     id: string;
     role?: Role;
     kind: "staff" | "member";
+    signedAt?: number;
   }
 }

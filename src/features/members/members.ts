@@ -114,5 +114,13 @@ export const PAGE_NOTICES: Record<string, { tone: "info" | "error"; message: str
   "google-email": { tone: "error", message: "Google n'a pas confirmé votre adresse e-mail : connexion impossible." },
   "google-indisponible": { tone: "error", message: "La connexion avec Google n'est pas encore activée." },
   suspendu: { tone: "error", message: "Ce compte est suspendu. Contactez l'équipe." },
+  "mdp-change": {
+    tone: "info",
+    message: "Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.",
+  },
+  "session-expiree": {
+    tone: "info",
+    message: "Votre session n'est plus valide. Reconnectez-vous.",
+  },
 };
 export const GENERIC_PAGE_ERROR = { tone: "error" as const, message: "Connexion avec Google impossible. Réessayez." };
