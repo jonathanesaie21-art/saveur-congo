@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { getHomeData } from "@/features/home/home-data";
 import { cn } from "@/lib/cn";
+import { CATEGORY_PHOTOS } from "@/lib/category-photos";
 
 export const metadata = {
   title: "SaveurCongo | La mémoire de notre patrimoine culinaire",
@@ -196,23 +197,44 @@ async function Catalogue() {
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {categories.map((c, i) => (
-              <li key={c.id}>
-                <Link
-                  href={`/plats?category=${c.slug}`}
-                  className="group flex min-h-40 flex-col justify-between border border-forest/15 bg-sand p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-                >
-                  <Icon
-                    name={i % 2 === 0 ? "leaf" : "bowl"}
-                    className="text-clay-text"
-                  />
-                  <span className="flex items-center justify-between gap-2">
-                    {c.name}
-                    <Icon className="motion-safe:transition motion-safe:group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </li>
-            ))}
+            {categories.map((c, i) => {
+              const photo = CATEGORY_PHOTOS[c.slug];
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={`/plats?category=${c.slug}`}
+                    className={cn(
+                      "group relative isolate flex min-h-48 flex-col justify-between overflow-hidden border border-forest/15 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+                      photo
+                        ? "bg-forest text-white shadow-md motion-safe:transition-shadow hover:shadow-xl"
+                        : "bg-sand",
+                    )}
+                  >
+                    {photo && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 -z-20 bg-cover bg-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                          style={{ backgroundImage: `url(${photo})` }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/30 to-black/10"
+                        />
+                      </>
+                    )}
+                    <Icon
+                      name={i % 2 === 0 ? "leaf" : "bowl"}
+                      className={photo ? "text-white" : "text-clay-text"}
+                    />
+                    <span className="flex items-center justify-between gap-2 font-medium">
+                      {c.name}
+                      <Icon className="motion-safe:transition motion-safe:group-hover:translate-x-1" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
