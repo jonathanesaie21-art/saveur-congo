@@ -78,6 +78,7 @@ export type Action =
   | "contribution.review"
   | "moderation.decide"
   | "recipe.publish"
+  | "recipe.delete"
   | "category.manage"
   | "users.manage"
   | "audit.read_all"
@@ -89,6 +90,7 @@ const ACTIONS: Record<Role, readonly Action[]> = {
     "contribution.review",
     "moderation.decide",
     "recipe.publish",
+    "recipe.delete",
     "category.manage",
     "users.manage",
     "audit.read_all",

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { listCategories } from "@/features/recipes-admin/recipe-admin-queries";
 import { can } from "@/lib/permissions";
 import { CategoriesManager } from "./categories-manager";
 
 export const metadata = { title: "Catégories | SaveurCongo" };
 
-export default async function CategoriesPage() {
+async function CategoriesContent() {
+  await connection();
   if (!can((await auth())?.user?.role, "category.manage")) redirect("/admin");
   const categories = await listCategories();
   return (
@@ -25,5 +28,12 @@ export default async function CategoriesPage() {
       </p>
       <CategoriesManager categories={categories} />
     </>
+  );
+}
+export default function CategoriesPage() {
+  return (
+    <Suspense fallback={null}>
+      <CategoriesContent />
+    </Suspense>
   );
 }
