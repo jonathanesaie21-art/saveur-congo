@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { ModerationTable, StatCard } from "@/components/admin";
 import { Icon } from "@/components/ui/Icon";
@@ -43,6 +44,7 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
+  await connection();
   const session = await auth();
   const role = session?.user?.role;
   const userId = session?.user?.id;
