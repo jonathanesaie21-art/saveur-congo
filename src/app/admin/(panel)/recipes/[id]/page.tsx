@@ -9,6 +9,8 @@ import {
 } from "@/features/recipes-admin/recipe-admin-queries";
 import { can } from "@/lib/permissions";
 import { RecipeEditor } from "../recipe-editor";
+import { RecipePhotos } from "../recipe-photos";
+import { prisma } from "@/server/db";
 
 export const metadata = { title: "Fiche culinaire | SaveurCongo" };
 
@@ -33,6 +35,11 @@ async function EditRecipeContent({
   const recipe = await getRecipeEditor((await params).id);
   if (!recipe) notFound();
   const categories = await listCategories();
+  const photos = await prisma.media.findMany({
+    where: { recipeId: recipe.id },
+    orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
+    select: { id: true, url: true, caption: true, isPrimary: true },
+  });
 
   return (
     <>
@@ -48,6 +55,9 @@ async function EditRecipeContent({
             recipe.status === "PUBLIEE" && can(role, "recipe.publish"),
         }}
       />
+      {can(role, "recipe.publish") && (
+        <RecipePhotos recipeId={recipe.id} photos={photos} />
+      )}
       {can(role, "recipe.delete") && (
         <DeleteRecipePanel
           id={recipe.id}
