@@ -6,11 +6,12 @@ export const PUBLIC_NAV: SiteNavItem[] = [
   { label: "Découvrir les plats", href: "/plats" },
   { label: "Contribuer", href: "/contribuer" },
   { label: "Suivre ma contribution", href: "/suivi" },
+  { label: "À propos", href: "/a-propos" },
 ];
 
 export const FOOTER_EXPLORE: SiteNavItem[] = [
   { label: "Découvrir les plats", href: "/plats" },
-  { label: "À propos", href: "/#memoire" },
+  { label: "À propos", href: "/a-propos" },
 ];
 
 export const FOOTER_PARTICIPATE: SiteNavItem[] = [
