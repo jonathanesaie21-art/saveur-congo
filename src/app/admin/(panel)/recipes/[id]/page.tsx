@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { DeleteRecipePanel } from "../delete-recipe-panel";
 import { canEditRecipe } from "@/features/recipes-admin/recipe-admin";
@@ -29,6 +30,7 @@ async function EditRecipeContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const role = (await auth())?.user?.role;
   if (!can(role, "draft.write")) redirect("/admin");
 

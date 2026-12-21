@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { listCategories } from "@/features/recipes-admin/recipe-admin-queries";
 import { can } from "@/lib/permissions";
@@ -16,6 +17,7 @@ export default function NewRecipePage() {
 }
 
 async function NewRecipeContent() {
+  await connection();
   const role = (await auth())?.user?.role;
   if (!can(role, "draft.write")) redirect("/admin");
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { buttonClasses } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui";
@@ -47,6 +48,7 @@ export default function HistoryPage(props: HistoryPageProps) {
 }
 
 async function HistoryContent({ searchParams }: HistoryPageProps) {
+  await connection();
   const session = await auth();
   const role = session?.user?.role;
   const userId = session?.user?.id;

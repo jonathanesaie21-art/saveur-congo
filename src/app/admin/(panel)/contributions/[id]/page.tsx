@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/ui";
 import { PUBLIC_ID_PATTERN } from "@/features/contributions/tracking";
@@ -44,6 +45,7 @@ export default async function ContributionDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const session = await auth();
   const role = session?.user?.role;
   if (!can(role, "contribution.review")) redirect("/admin");

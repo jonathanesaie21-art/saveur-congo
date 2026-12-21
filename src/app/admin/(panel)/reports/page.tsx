@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { StatusBadge } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/Button";
@@ -74,6 +75,7 @@ function Chip({
 }
 
 async function ReportsContent({ searchParams }: Props) {
+  await connection();
   const session = await auth();
   if (!can(session?.user?.role, "contribution.review")) redirect("/admin");
 
