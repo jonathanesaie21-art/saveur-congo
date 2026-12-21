@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { ModerationTable } from "@/components/admin";
 import { buttonClasses } from "@/components/ui/Button";
@@ -43,6 +44,7 @@ export default function ContributionsPage(props: ContributionsPageProps) {
 }
 
 async function ContributionsContent({ searchParams }: ContributionsPageProps) {
+  await connection();
   const session = await auth();
   if (!can(session?.user?.role, "contribution.review")) redirect("/admin");
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { LiveSearch } from "@/components/admin";
 import { buttonClasses } from "@/components/ui/Button";
@@ -41,6 +42,7 @@ export default function RecipesPage(props: RecipesPageProps) {
 }
 
 async function RecipesContent({ searchParams }: RecipesPageProps) {
+  await connection();
   const role = (await auth())?.user?.role;
   if (!can(role, "draft.write")) redirect("/admin");
 

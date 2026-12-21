@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { auth } from "@/auth";
 import { listUsers } from "@/features/users/users-queries";
@@ -16,6 +17,7 @@ export default function UsersPage() {
 }
 
 async function UsersContent() {
+  await connection();
   if (!can((await auth())?.user?.role, "users.manage")) redirect("/admin");
   const users = await listUsers();
   return (
