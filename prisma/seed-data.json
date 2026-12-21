@@ -1,0 +1,91 @@
+{
+  "categories": [
+    {
+      "slug": "legumes-feuilles",
+      "name": "Légumes & feuilles"
+    },
+    {
+      "slug": "viandes-volailles",
+      "name": "Viandes & volailles"
+    },
+    {
+      "slug": "poissons",
+      "name": "Poissons"
+    },
+    {
+      "slug": "legumineuses",
+      "name": "Légumineuses"
+    },
+    {
+      "slug": "accompagnements",
+      "name": "Accompagnements"
+    }
+  ],
+  "recipes": [
+    {
+      "slug": "saka-saka",
+      "name": "Saka-saka",
+      "category": "legumes-feuilles",
+      "description": "Les feuilles de manioc, au cœur d’un savoir-faire à transmettre.",
+      "ingredients": [
+        "Feuilles de manioc préparées",
+        "Huile de palme",
+        "Aromates"
+      ]
+    },
+    {
+      "slug": "poulet-a-la-moambe",
+      "name": "Poulet à la moambé",
+      "category": "viandes-volailles",
+      "description": "Une sauce généreuse, des saveurs qui rassemblent.",
+      "ingredients": [
+        "Poulet",
+        "Sauce de noix de palme",
+        "Oignon"
+      ]
+    },
+    {
+      "slug": "liboke",
+      "name": "Liboké",
+      "category": "poissons",
+      "description": "La cuisson en feuille, une autre façon de découvrir les saveurs.",
+      "ingredients": [
+        "Poisson",
+        "Feuilles alimentaires adaptées",
+        "Aromates"
+      ]
+    },
+    {
+      "slug": "madesu",
+      "name": "Madesu",
+      "category": "legumineuses",
+      "description": "Les haricots dans une préparation simple et réconfortante.",
+      "ingredients": [
+        "Haricots",
+        "Oignon",
+        "Huile"
+      ]
+    },
+    {
+      "slug": "chikwangue",
+      "name": "Chikwangue",
+      "category": "accompagnements",
+      "description": "Le manioc transformé, un geste culinaire à documenter.",
+      "ingredients": [
+        "Manioc préparé selon un procédé maîtrisé",
+        "Feuilles pour l’emballage"
+      ]
+    },
+    {
+      "slug": "makayabu",
+      "name": "Makayabu",
+      "category": "poissons",
+      "description": "Autour du poisson salé, des pratiques familiales à recueillir.",
+      "ingredients": [
+        "Poisson salé dessalé",
+        "Tomates",
+        "Oignon"
+      ]
+    }
+  ]
+}

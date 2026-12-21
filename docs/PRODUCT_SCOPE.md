@@ -4,10 +4,10 @@
 Nom : SaveurCongo. Signature : « La mémoire de notre patrimoine culinaire. » Territoire : République du Congo (Congo-Brazzaville). Mission : préserver, documenter, valoriser et transmettre le patrimoine culinaire congolais.
 
 ## MVP
-Catalogue et fiches détaillées, recherche par nom, contribution sans compte, photographies avec vérification des droits, suivi sécurisé, modération avant publication, gestion éditoriale, rôles et historique des décisions.
+Catalogue et fiches détaillées, recherche par nom, contribution sans compte, photographies avec vérification des droits, suivi sécurisé, modération avant publication, gestion éditoriale, rôles et historique des décisions, recherche par ingrédient, filtres géographiques, corrections et signalements.
 
 ## Incrément suivant
-Recherche par ingrédient, filtres géographiques, variantes et appellations enrichies, témoignages textuels, corrections, signalements et notifications.
+Variantes et appellations enrichies, témoignages textuels et notifications.
 
 ## Évolutions possibles
 Favoris et témoignages audio/vidéo. L'interface multilingue n'est pas prévue au lancement.
