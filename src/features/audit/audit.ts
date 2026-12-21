@@ -5,6 +5,7 @@ import {
   type AuditLogEntry,
   type Role,
 } from "../../lib/contracts";
+import { RECIPE_DELETE_ACTION } from "../recipes-admin/recipe-delete";
 import { DECISION_ACTIONS } from "../moderation/moderation";
 import { RECIPE_ACTIONS } from "../recipes-admin/recipe-admin";
 import { USER_ACTIONS } from "../users/users";
@@ -20,6 +21,7 @@ import { SETTINGS_ACTIONS } from "../settings/settings";
 /** Actions que l'on peut filtrer (liste fermée : une valeur inconnue est ignorée). */
 export const AUDIT_ACTIONS: readonly string[] = [
   ...Object.values(RECIPE_ACTIONS),
+  RECIPE_DELETE_ACTION,
   "Création de catégorie",
   "Modification de catégorie",
   "Suppression de catégorie",

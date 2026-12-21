@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { DeleteRecipePanel } from "../delete-recipe-panel";
 import { canEditRecipe } from "@/features/recipes-admin/recipe-admin";
 import {
   getRecipeEditor,
@@ -34,17 +35,26 @@ async function EditRecipeContent({
   const categories = await listCategories();
 
   return (
-    <RecipeEditor
-      initial={recipe}
-      categories={categories.map((c) => ({ id: c.id, name: c.name }))}
-      flags={{
-        canEdit: canEditRecipe(role, recipe.status),
-        canSubmit: recipe.status === "BROUILLON" && can(role, "draft.write"),
-        canPublish:
-          recipe.status === "A_VALIDER" && can(role, "recipe.publish"),
-        canUnpublish:
-          recipe.status === "PUBLIEE" && can(role, "recipe.publish"),
-      }}
-    />
+    <>
+      <RecipeEditor
+        initial={recipe}
+        categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+        flags={{
+          canEdit: canEditRecipe(role, recipe.status),
+          canSubmit: recipe.status === "BROUILLON" && can(role, "draft.write"),
+          canPublish:
+            recipe.status === "A_VALIDER" && can(role, "recipe.publish"),
+          canUnpublish:
+            recipe.status === "PUBLIEE" && can(role, "recipe.publish"),
+        }}
+      />
+      {can(role, "recipe.delete") && (
+        <DeleteRecipePanel
+          id={recipe.id}
+          name={recipe.name}
+          published={recipe.status === "PUBLIEE"}
+        />
+      )}
+    </>
   );
 }
