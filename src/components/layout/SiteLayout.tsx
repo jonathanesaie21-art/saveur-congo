@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ElementType, type ReactNode } from "r
 import { cn } from "../../lib/cn";
 import { buttonClasses } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { NavLogo } from "../brand/NavLogo";
 
 export interface SiteNavItem {
   label: string;
@@ -22,18 +23,10 @@ export function BrandLogo({
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center gap-2.5"
+      className="flex min-h-11 items-center"
       aria-label="SaveurCongo — Accueil"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-forest/30">
-        <Icon name="bowl" className="!h-7 !w-7" />
-      </span>
-      <span className="font-serif text-[24px] tracking-[-1px] sm:text-[29px]">
-        Saveur<span className="text-clay-text">Congo</span>
-        <span className="mt-0.5 block text-left font-sans text-[10px] tracking-[.24em]">
-          PATRIMOINE CULINAIRE
-        </span>
-      </span>
+      <NavLogo className="h-[60px] w-auto sm:h-[72px]" />
     </Link>
   );
 }
