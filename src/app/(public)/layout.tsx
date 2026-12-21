@@ -1,5 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { AccountLinks } from "@/components/layout/AccountLinks";
+import { LogoIntro } from "@/components/brand/LogoIntro";
+import { LogoSprite } from "@/components/brand/LogoSprite";
 import { FlashBanner } from "@/components/layout/FlashBanner";
 import {
   PublicFooter,
@@ -11,6 +13,8 @@ import {
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-cream text-ink">
+      <LogoSprite />
+      <LogoIntro />
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3 focus:underline"
