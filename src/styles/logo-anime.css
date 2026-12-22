@@ -120,6 +120,13 @@
     display: none;
   }
 }
+/* Introduction déjà vue dans cet onglet (rechargement) : on ne la rejoue pas, et le logo de l'en-tête n'attend plus. */
+html[data-intro-seen] .sc-intro {
+  display: none;
+}
+html[data-intro-seen] .sc-nav-logo {
+  --sc-nav-delay: 0.35s;
+}
 .sc-intro[data-skip] {
   animation: sc-intro-skip 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
