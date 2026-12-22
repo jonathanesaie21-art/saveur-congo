@@ -41,8 +41,8 @@ function retimeNavAnimations() {
 /**
  * Scène d'introduction, MOBILE et TABLETTE uniquement (moins de 1024 px) ; masquée sur ordinateur et si
  * l'utilisateur demande moins d'animations. Elle est rendue côté serveur et animée en CSS : elle couvre le site
- * dès le premier affichage (aucun contenu visible avant la fin). Elle se rejoue à chaque rechargement de la
- * page, pas à chaque navigation interne. L'accroche n'existe QUE dans cette scène.
+ * dès le premier affichage (aucun contenu visible avant la fin). Elle ne se joue qu'une fois par visite (par onglet) :
+ * pas au rechargement, pas à chaque navigation interne. L'accroche n'existe QUE dans cette scène.
  */
 export function LogoIntro() {
   const over = useSyncExternalStore(subscribeIntro, isIntroOver, () => false);
@@ -53,7 +53,13 @@ export function LogoIntro() {
     // redimensionnement de la fenêtre le déclenche plus tard).
     const small = window.matchMedia("(max-width: 1023.98px)").matches;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!small || calm) markIntroOver();
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("sc-intro-seen") === "1";
+    } catch {
+      /* ignoré */
+    }
+    if (!small || calm || seen) markIntroOver();
   }, []);
 
   if (over) return null;
