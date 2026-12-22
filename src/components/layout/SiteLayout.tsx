@@ -77,12 +77,12 @@ export function SiteHeader({
     <>
       <header
         ref={header}
-        className="relative z-20 mx-auto flex min-h-24 max-w-[1440px] items-center justify-between gap-3 border-b border-forest/15 px-4 sm:gap-8 sm:px-6 lg:px-16"
+        className="relative z-20 mx-auto flex w-full min-h-24 max-w-[1440px] items-center justify-between gap-3 border-b border-forest/15 px-4 sm:gap-8 sm:px-6 lg:px-16 xl:gap-5 xl:px-8 xl:whitespace-nowrap"
       >
         <BrandLogo linkComponent={linkComponent} />
         <nav
           aria-label="Navigation principale"
-          className="hidden items-center gap-7 xl:flex"
+          className="hidden items-center gap-5 xl:flex"
         >
           {items.map((n) => (
             <Link
